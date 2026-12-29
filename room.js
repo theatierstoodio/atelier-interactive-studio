@@ -245,7 +245,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(let i=0;i<5;i++){box(.16,.48,.05,[mat('#e0d2b4'),mat('#a88460'),mat('#5c496e')][i%3],-.48+i*.22,.83,-.15)}
  tag(cv,'cv');
  // TV on the right wall with purple backlight.
- const tv=group(3.34,0,-.95,0,'tv');
+ const tv=group(3.34,0,-.95,Math.PI,'tv');
  box(.1,1.25,2.15,black,0,1.75,0,tv);
  box(.035,1.14,2.04,glow('#111622'),-.07,1.75,0,tv);
  for(let i=0;i<12;i++)box(.012,.08+(i%4)*.06,.015,[glow('#8b35e8'),glow('#5bbed0'),glow('#d878a7')][i%3],-.095,1.4+i*.035,-.72+i*.12,tv);
@@ -266,7 +266,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.88,.62,.44,mat('#28332a'),0,.42,.02,terr);
  box(.84,.04,.4,mat('#584631'),0,.12,.02,terr);
  for(let i=0;i<5;i++){const plant=box(.035,.32+(i%2)*.12,.035,mat('#4c7549'),-.3+i*.15,.35,.08,terr);plant.rotation.z=(i-2)*.15}
- const gecko=group(.08,.42,.13,0,'gecko');sphere(.09,glow('#75d94c'),0,0,0,gecko);sphere(.045,glow('#83e65c'),.11,.02,0,gecko);for(const x of [-.06,.06])for(const z of [-.04,.04])box(.08,.025,.025,glow('#6fd14c'),x,.0,z,gecko);
+ const gecko=new THREE.Group();gecko.position.set(.08,.42,.13);terr.add(gecko);const geckoMat=glow('#75d94c');const geckoBody=sphere(.105,geckoMat,0,0,0,gecko);geckoBody.scale.set(1.45,.62,.72);sphere(.065,glow('#83e65c'),.14,.015,0,gecko);const tail=add(new THREE.TorusGeometry(.105,.018,5,12,Math.PI*1.25),geckoMat,-.16,-.015,0,gecko);tail.rotation.z=Math.PI*.55;for(const [x,z] of [[-.04,-.075],[-.04,.075],[.10,-.075],[.10,.075]]){const leg=box(.12,.025,.035,geckoMat,x,-.045,z,gecko);leg.rotation.y=z<0?-.3:.3;}
  tag(terr,'gecko');
  point(2.95,1.2,2.25,'#78d64d',.25,2);
  // Recording booth: mic, stand, pop filter, shock mount and XLR lead.
@@ -285,10 +285,10 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.08,.72,.08,black,-.28,.36,-4.55);box(.08,.72,.08,black,.48,.36,-4.55);
  cyl(.22,.08,black,.1,.45,-4.45,scene,12);
  // // Wall-mounted artwork, with frames placed directly against the room perimeter.
-  const logo=group(0,0,4.76,0,'posters');logo.userData.layoutName='Atelier wall logo';
+  const logo=group(0,0,4.76,Math.PI,'posters');logo.userData.layoutName='Atelier wall logo';
   box(1.75,.72,.07,blackSoft,0,2.0,0,logo);box(1.58,.55,.025,glow('#241334'),0,2.0,.045,logo);
   for(let i=0;i<7;i++)box(.085,.34,.02,glow('#b27aee'),-.48+i*.16,2.0,.07,logo);tag(logo,'posters');
-  const wallFrames=[{x:-4.76,z:-1.9,rot:0,color:'#a65ce7'},{x:-4.76,z:.1,rot:0,color:'#5aaec0'},{x:-4.76,z:2.1,rot:0,color:'#d7ad78'},{x:4.76,z:-2.35,rot:Math.PI,color:'#5aaec0'},{x:4.76,z:1.55,rot:Math.PI,color:'#a65ce7'},{x:1.9,z:4.76,rot:0,color:'#d7ad78'}];
+  const wallFrames=[{x:-4.76,z:-1.9,rot:Math.PI/2,color:'#a65ce7'},{x:-4.76,z:.1,rot:Math.PI/2,color:'#5aaec0'},{x:-4.76,z:2.1,rot:Math.PI/2,color:'#d7ad78'},{x:4.76,z:-2.35,rot:-Math.PI/2,color:'#5aaec0'},{x:4.76,z:1.55,rot:-Math.PI/2,color:'#a65ce7'},{x:1.9,z:4.76,rot:Math.PI,color:'#d7ad78'}];
   for(const f of wallFrames){const frame=group(f.x,0,f.z,f.rot,'posters');frame.userData.layoutName='Framed artist release';box(.82,.92,.07,walnut,0,1.85,0,frame);box(.70,.80,.025,blackSoft,0,1.85,.05,frame);box(.62,.72,.018,glow(f.color),0,1.85,.07,frame);box(.46,.045,.02,mat('#d6c6a5'),0,1.48,.09,frame)}
   // Ceiling suspended cords and spot housing details.
  // Add a small plant and a few practical accessories.
