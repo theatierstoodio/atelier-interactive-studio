@@ -7,7 +7,24 @@ export function startRoom(root,hint,onSelect,stateRef){
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;
  renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none;outline:none;image-rendering:pixelated;image-rendering:crisp-edges';
  root.appendChild(renderer.domElement);
- const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,flatShading:true});
+ // Hand-built pixel texture atlas: nearest-neighbour texels and clustered shade steps.
+ const pixelTextures=new Map();
+ const pixelTexture=(hex)=>{
+  if(pixelTextures.has(hex))return pixelTextures.get(hex);
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+  const ctx=canvas.getContext('2d');const base=new THREE.Color(hex);
+  let seed=[...hex].reduce((a,ch)=>a+ch.charCodeAt(0),17);
+  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  for(let y=0;y<32;y+=2)for(let x=0;x<32;x+=2){
+   const shade=.72+rand()*.42;const c=base.clone().multiplyScalar(shade);
+   const r=Math.min(255,Math.round(c.r*255)),g=Math.min(255,Math.round(c.g*255)),b=Math.min(255,Math.round(c.b*255));
+   ctx.fillStyle='rgb('+r+','+g+','+b+')';ctx.fillRect(x,y,2,2);
+  }
+  // Sparse, deliberate highlight/shadow clusters create visible pixel-art texture.
+  for(let i=0;i<20;i++){const x=Math.floor(rand()*16)*2,y=Math.floor(rand()*16)*2;const c=base.clone().multiplyScalar(i%2?1.32:.55);ctx.fillStyle='rgb('+Math.min(255,Math.round(c.r*255))+','+Math.min(255,Math.round(c.g*255))+','+Math.min(255,Math.round(c.b*255))+')';ctx.fillRect(x,y,2,2)}
+  const tex=new THREE.CanvasTexture(canvas);tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.NearestFilter;tex.generateMipmaps=false;tex.colorSpace=THREE.SRGBColorSpace;pixelTextures.set(hex,tex);return tex;
+ };
+ const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:'#ffffff',map:pixelTexture(c),roughness:r,metalness:m,flatShading:true});
  const navy=mat('#171629'),wall=mat('#29243d'),purple=mat('#49336b'),pink=mat('#e46c91'),cyan=mat('#39c9d4'),blue=mat('#286c9c'),wood=mat('#854b4c'),dark=mat('#10111d'),fabric=mat('#39445f'),lightmat=mat('#ffbd79'),green=mat('#64875b');
  const glow=(c)=>new THREE.MeshBasicMaterial({color:c});
  const add=(g,m,x,y,z,p=scene)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
