@@ -122,6 +122,123 @@ export function startRoom(root,hint,onSelect,stateRef){
  const door=group(-1.6,0,3.46,PI,'door');box(1.1,2.3,.08,wood,0,1.15,0,door);ball(.05,metal,.4,1.1,.08,door);box(.5,.14,.04,glow,0,2.5,.02,door);
  const plants=[];for(const [x,z] of [[-3.9,-2.6],[-1.65,-3.1],[3.9,2.9]]){cyl(.2,.14,.35,white,x,.18,z);const g=group(x,.35,z);for(let i=0;i<12;i++){const a=i*2.4,h=.25+(i%5)*.12;tube([[0,0,0],[Math.cos(a)*.06,h*.7,Math.sin(a)*.06],[Math.cos(a)*.2,h,Math.sin(a)*.2]],.008,leaf,g);const l=ball(.09,leaf,Math.cos(a)*.22,h,Math.sin(a)*.22,g);l.scale.set(1,.18,.55);l.rotation.y=-a}plants.push(g)}
 
+ // EXTRA SET DRESSING // layered acoustic treatment, hardware and lived-in studio details
+ const trim=M('#b58a58',{metalness:.55,roughness:.38}),darkWood=M('#30251f',{roughness:.65}),panelMat=M('#202a35',{roughness:.92}),ledBlue=M('#6acfe5',{emissive:'#2389b5',emissiveIntensity:1.25}),paper=M('#d8d0bc'),rubber=M('#11151a');
+ // Floating ceiling acoustic clouds with timber edging and suspension rods.
+ for(const [x,z,w,d] of [[-2.1,-.8,1.45,.82],[0,-.8,1.45,.82],[2.1,-.8,1.45,.82],[-1.05,1.15,1.45,.82],[1.05,1.15,1.45,.82]]){
+  box(w,.09,d,darkWood,x,2.88,z,scene,.035);box(w-.1,.07,d-.1,panelMat,x,2.82,z,scene,.025);
+  for(const xx of [x-w*.38,x+w*.38]){cyl(.012,.012,.22,metal,xx,3.01,z);cyl(.025,.025,.018,trim,xx,2.9,z)}
+ }
+ // Diffuser blocks and framed fabric panels on the back wall.
+ for(const [x,y,w,h] of [[-3.55,2.05,.72,1.05],[-2.65,2.05,.72,1.05],[1.55,2.05,.78,1.05],[2.5,2.05,.78,1.05],[3.45,2.05,.72,1.05]]){
+  box(w+.08,h+.08,.075,darkWood,x,y,-3.47);
+  box(w,h,.035,panelMat,x,y,-3.415);
+  for(let k=0;k<5;k++)box(.035,h-.12,.018,k%2?trim:metal,x-w*.38+k*w*.19,y,-3.386);
+  for(const yy of [y-h*.42,y+h*.42])for(const xx of [x-w*.42,x+w*.42])ball(.018,metal,xx,yy,-3.36);
+ }
+ // Framed acoustic treatment and a small wall-mounted instrument shelf on the right wall.
+ for(const z of [-.25,1.05,2.35]){
+  box(.08,.92,.82,darkWood,4.48,2.02,z);
+  box(.035,.82,.72,panelMat,4.425,2.02,z);
+  for(let j=0;j<7;j++)box(.018,.72,.035,j%2?trim:metal,4.398,2.02,z-.29+j*.095);
+ }
+ // Detailed desk surface: large leather mat, interface controls, monitor stands and cable ports.
+ box(1.75,.018,.58,rubber,2.85,.835,-2.91,scene,.015);
+ box(.48,.045,.32,black,2.15,.88,-2.82,scene,.025);
+ for(let i=0;i<8;i++){
+  const x=1.96+(i%4)*.105,z=-2.91+Math.floor(i/4)*.16;
+  cyl(.032,.032,.035,metal,x,.923,z);cyl(.014,.014,.038,black,x,.946,z);
+  ball(.009,ledBlue,x-.018,.948,z-.012);
+ }
+ for(const x of [2.28,3.42]){
+  box(.12,.018,.08,metal,x,.86,-3.28,scene,.008);
+  for(let j=0;j<3;j++)ball(.012,j===1?ledBlue:trim,x-.035+j*.035,.875,-3.28);
+ }
+ // Studio rack faceplates, rotary knobs and patch points.
+ for(let row=0;row<4;row++){
+  const y=.32+row*.23;
+  box(.58,.17,.025,darkWood,4.1,y,-.905,scene,.012);
+  box(.54,.13,.018,black,4.1,y,-.886,scene,.008);
+  for(let j=0;j<5;j++){
+   const x=3.91+j*.095;
+   cyl(.025,.025,.025,metal,x,y,-.866,scene).rotation.x=PI/2;
+   ball(.008,j%2?ledBlue:trim,x,y+.035,-.85);
+  }
+  for(let j=0;j<3;j++)cyl(.012,.012,.02,trim,4.38+j*.045,y,-.86,scene).rotation.x=PI/2;
+ }
+ // Headphone hook and a second pair of headphones near the desk edge.
+ const hook=group(3.82,1.03,-2.42);
+ cyl(.018,.018,.18,metal,0,0,0,hook);cyl(.055,.055,.025,black,0,-.1,0,hook);
+ const spareHp=add(new THREE.TorusGeometry(.105,.018,8,24,PI),black,.12,-.12,.02,hook);
+ for(const x of [.02,.22])box(.075,.12,.045,cushion,x,-.19,.02,hook,.025);
+ // Cable runs with visible plugs, kept tight to the desk perimeter.
+ tube([[2.35,.8,-3.2],[2.25,.55,-3.28],[2.18,.08,-3.15],[2.5,.025,-2.6],[3.4,.025,-2.35],[4.05,.08,-1.95]],.014,black,scene);
+ tube([[3.5,.8,-3.22],[3.7,.48,-3.35],[3.8,.08,-3.32],[3.95,.025,-2.9],[4.15,.025,-2.2]],.01,trim,scene);
+ for(const [x,z] of [[2.5,-2.6],[3.95,-2.9]]){cyl(.035,.035,.07,metal,x,.045,z);ball(.018,black,x,.085,z)}
+ // Booth interior: absorption tiles, door handle and small status lamp.
+ for(const x of [-.98,-.49,0,.49,.98])for(const y of [.48,1.02,1.56,2.08]){
+  box(.34,.38,.025,panelMat,x,y,.095,booth,.018);
+  box(.025,.3,.012,trim,x-.14,y,.111,booth,.006);
+ }
+ box(.075,.28,.035,metal,1.12,1.15,.13,booth,.012);
+ ball(.035,trim,1.12,1.15,.16,booth);
+ box(.16,.09,.04,ledBlue,-1.05,2.42,.12,booth,.012);
+ // Sofa stitching, throw pillows and a folded blanket.
+ for(const x of [-.78,0,.78]){
+  box(.48,.018,.018,trim,x,.625,.36,sofa,.006);
+  box(.16,.22,.12,paper,x+.18,.79,-.08,sofa,.035).rotation.z=-.16;
+ }
+ box(.7,.055,.48,darkWood,-.55,.67,.16,sofa,.045);
+ for(let i=0;i<5;i++)box(.08,.012,.42,trim,-.82+i*.13,.704,.16,sofa,.004);
+ // Coffee table accessories: coaster, cup, sleeve and a tiny plant.
+ cyl(.13,.13,.018,trim,-2.48,.455,-.3,table);
+ cyl(.055,.045,.12,white,-2.48,.52,-.3,table);
+ cyl(.065,.065,.018,metal,-2.48,.585,-.3,table);
+ tube([[-2.38,.54,-.3],[-2.32,.56,-.3],[-2.32,.49,-.3],[-2.39,.49,-.3]],.012,white,scene);
+ // Vinyl jackets with printed labels and colored spines.
+ for(let i=0;i<7;i++){
+  const x=-.68+i*.19;
+  box(.145,.3,.018,[paper,fabric,cushion,darkWood][i%4],x,.34,-.185,shelf,.006);
+  box(.11,.11,.008,i%2?trim:ledBlue,x,.37,-.172,shelf,.002);
+  box(.11,.018,.008,black,x,.22,-.172,shelf,.002);
+ }
+ // Guitar strings, pickups, bridge and tuning pegs.
+ for(let i=0;i<6;i++){
+  const x=-.025+i*.01;
+  tube([[x,-.32,.075],[x,.78,.075],[x,.99,.075]],.0025,metal,gt);
+  cyl(.012,.012,.012,black,x,-.2,.09,gt);
+  ball(.014,trim,x,.99,.08,gt);
+ }
+ box(.12,.035,.018,black,0,-.18,.09,gt,.006);
+ box(.09,.025,.018,metal,0,.12,.09,gt,.004);
+ // Framed art details, small gallery plaque and a secondary poster.
+ const plaque=group(-3.6,1.2,-3.44,0,'posters');
+ box(.46,.3,.045,darkWood,0,0,0,plaque);
+ box(.4,.24,.012,paper,0,0,.028,plaque);
+ box(.3,.018,.008,black,0,.035,.038,plaque,.002);
+ box(.22,.012,.008,trim,0,-.025,.038,plaque,.002);
+ const poster2=group(-.55,2.05,-3.46,0,'posters');
+ box(.58,.82,.06,darkWood,0,0,0,poster2);
+ box(.5,.74,.018,paper,0,0,.04,poster2);
+ for(let i=0;i<5;i++)box(.32-i*.035,.025,.01,i%2?trim:black,0,.24-i*.1,.055,poster2,.002);
+ // Entry door hardware, kick plate and warning light.
+ box(.78,.22,.025,metal,0,.16,.065,door,.012);
+ box(.12,.12,.035,black,.4,1.1,.1,door,.018);
+ ball(.035,trim,.4,1.1,.13,door);
+ box(.14,.045,.025,red,0,2.38,.07,door,.008);
+ // Plant pot rims, soil and decorative stones.
+ for(const [x,z] of [[-3.9,-2.6],[-1.65,-3.1],[3.9,2.9]]){
+  cyl(.205,.205,.035,trim,x,.365,z);
+  cyl(.155,.155,.018,darkWood,x,.385,z);
+  for(let k=0;k<5;k++)ball(.018,k%2?metal:paper,x+Math.sin(k*2.1)*.09,.4,z+Math.cos(k*2.1)*.09);
+ }
+ // Extra practical lighting: warm desk task lamp and restrained accent strips.
+ const taskLamp=group(1.72,0,-2.78);
+ cyl(.035,.025,.48,metal,0,.24,0,taskLamp);
+ cyl(.16,.12,.08,black,0,.48,0,taskLamp);
+ const shade=add(new THREE.ConeGeometry(.18,.16,16,1,true),warm,0,.55,0,taskLamp);shade.rotation.x=PI;
+ light('#e7c58d',1.1,1.8,1.72,.62,-2.78);
+
  // lights
  const amb=new THREE.HemisphereLight('#cfd8e6','#1a1410',1.7);scene.add(amb);
  const sun=new THREE.DirectionalLight('#dfe6ff',.8);sun.position.set(1,5,3);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});scene.add(sun);
