@@ -9,7 +9,13 @@ const panels={
  speakers:['MUSIC / BEATS','Browse Atelier productions, available beats and released projects.'],
  posters:['YOUR WORK','Your portfolio, releases and selected artwork can live on these walls.'],
  door:['FIND ATELIER','Studio location, directions and direct contact details.'],
- customize:['ROOM CUSTOMIZATION','Choose your room lighting and screen content. Your personal room settings will be saved to your profile when accounts are connected.']
+ customize:['ROOM CUSTOMIZATION','Choose the room lighting colour and screen content. Purple is the default, and the ceiling strips can be changed independently of the warm-white spotlights.'],
+ book:['ATELIER FIELD GUIDE','Browse production techniques, recording tips, mixing notes and artist resources. This is the interactive guide and future digital shop destination.'],
+ cv:['ABOUT THE PRODUCER','Professional biography, studio experience, selected credits, achievements and the Atelier story.'],
+ arcade:['ATELIER ARCADE','A retro arcade corner. The cabinet is a playable-style interactive destination in the room.'],
+ gecko:['TERRARIUM DISPLAY','A decorative glass terrarium with a softly glowing neon-green gecko and restrained purple accent lighting.'],
+ mic:['RECORDING BOOTH','A separate recording room with a condenser microphone, shock mount, pop filter, boom stand and clear glass viewing window.'],
+ booth:['RECORDING BOOTH WINDOW','The clear viewing window connects the artist booth visually to the engineer workstation.']
 };
 
 function BookingCalendar(){
