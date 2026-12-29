@@ -1,0 +1,66 @@
+name: Atelier visual inspection
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture-room:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build app
+        run: npm run build
+      - name: Start preview
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/atelier-vite.log 2>&1 &
+          echo $! > /tmp/atelier-vite.pid
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/atelier-vite.log
+          exit 1
+      - name: Capture rendered room viewpoints
+        run: |
+          mkdir -p visual-inspection
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl']});
+          const page = await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
+          page.on('pageerror', e => console.error('PAGE ERROR:', e.message));
+          await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
+          await page.waitForTimeout(6500);
+          await page.evaluate(() => { const intro=document.querySelector('.tv button:nth-of-type(2)'); if(intro) intro.click(); });
+          await page.waitForTimeout(1800);
+          await page.waitForFunction(() => window.__atelierRoom?.current?.inspectView, {timeout:15000});
+          const views=['entrance','workstation','booth','left','right','ceiling'];
+          for (const view of views) {
+            await page.evaluate(v => window.__atelierRoom.current.inspectView(v),view);
+            await page.waitForTimeout(700);
+            await page.locator('.world-viewport canvas').screenshot({path:`visual-inspection/${view}.png`});
+          }
+          await page.screenshot({path:'visual-inspection/interface.png',fullPage:true});
+          await browser.close();
+          NODE
+      - name: Upload inspection images
+        uses: actions/upload-artifact@v4
+        with:
+          name: atelier-visual-inspection
+          path: visual-inspection/
+          retention-days: 7
