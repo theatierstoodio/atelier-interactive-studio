@@ -117,7 +117,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(const x of [-4,-1.35,1.35,4]){spot(x,-2.65,x*.55,0);spot(x,4.65,x*.55,1.7)}
  for(const z of [-2.1,-.2,1.7,3.6])spot(-4.65,z,-2,z);
  for(const z of [-2.1,-.2,1.7,3.6])spot(4.65,z,2,z);
- for(const z of [-1.8,.0,1.8,3.6])spot(0,z,z<.5?-1.5:1.5,z<.5:-.5:3.5);
+ for(const z of [-1.8,.0,1.8,3.6])spot(0,z,z<.5?-1.5:1.5,z<.5?-0.5:3.5);
  // Soft warm ambient fill, roughly 60% visual contribution.
  const hemi=new THREE.HemisphereLight('#fff0d9','#3a2a27',1.05);scene.add(hemi);
  const fill=new THREE.AmbientLight('#fff0df',.32);scene.add(fill);
@@ -130,7 +130,9 @@ export function startRoom(root,hint,onSelect,stateRef){
  const rugMat=new THREE.MeshStandardMaterial({map:rugTexture,roughness:1,metalness:0});
  const rug=add(new THREE.PlaneGeometry(5.6,5.6),rugMat,0,.075,1);rug.rotation.x=-Math.PI/2;
 
- // Furniture and equipment are scaled down together so the larger room reads spacious, not empty.\n furnitureMode=true;\n // Workstation at the centre, facing the booth window.
+ // Furniture and equipment are scaled down together so the larger room reads spacious, not empty.
+ furnitureMode=true;
+ // Workstation at the centre, facing the booth window.
  const desk=group(0,0,.65,0,'computer');
  box(2.65,.12,1.12,black,0,.78,0,desk);
  box(2.55,.045,1.02,mat('#24242b'),0,.86,0,desk);
