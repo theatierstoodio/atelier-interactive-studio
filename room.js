@@ -156,10 +156,10 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(let i=0;i<10;i++){cyl(.026,.045,glow(i%2?'#8b35e8':'#e6a8ca'),-.48+i*.105,1.0,-.12,desk,8)}
  // Two rear speaker stands with sideways Focal Trio6-inspired monitors.
  for(const x of [-2.05,2.05]){
-  cyl(.18,.08,black,x, .05,-.05,scene,12);
-  cyl(.055,1.15,black,x,.64,-.05,scene,10);
-  box(.48,.07,.42,black,x,1.25,-.05);
-  const focal=group(x,0,-.05,Math.PI/2,'speakers');
+  cyl(.18,.08,black,x, .05,-1.45,scene,12);
+  cyl(.055,1.15,black,x,.64,-1.45,scene,10);
+  box(.48,.07,.42,black,x,1.25,-1.45);
+  const focal=group(x,0,-1.45,Math.PI/2,'speakers');
   box(.58,.78,.42,blackSoft,0,1.72,0,focal);
   box(.54,.74,.025,mat('#17171c'),0,1.72,.22,focal);
   // Three visible drivers, in a sideways orientation.
