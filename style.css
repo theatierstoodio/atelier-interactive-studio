@@ -240,3 +240,50 @@ button{ -webkit-tap-highlight-color:transparent; }
  .time-options{grid-template-columns:repeat(2,1fr)}
  .calendar-legend{gap:12px}
 }
+
+
+/* FINAL ART DIRECTION: restrained studio interface, not a neon arcade HUD */
+.state-switch button,.action,.month-nav button,.intro button,.close{
+  border:1px solid #46566b;
+  border-radius:0;
+  background:#121d2b;
+  color:#d8dce2;
+  box-shadow:inset 0 1px rgba(255,255,255,.05),0 2px 8px #0005;
+  text-shadow:none;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+}
+.state-switch button:before,.action:before,.month-nav button:before,.intro button:before,
+.state-switch button:after,.action:after,.month-nav button:after{display:none}
+.state-switch button:hover,.action:hover,.month-nav button:hover,.intro button:hover{
+  transform:none;filter:none;background:#1b2b3d;border-color:#82b5c8;
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 2px 8px #0005;
+}
+.state-switch button:active,.action:active,.month-nav button:active,.intro button:active{transform:none}
+.state-switch button.selected{
+  background:#493324;border-color:#d6a064;color:#f5d9ae;
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 2px 8px #0005;
+  text-shadow:none;
+}
+.game-frame{
+  border:1px solid #35465b;outline:0;outline-offset:0;
+  box-shadow:0 18px 55px #000a;
+}
+.game-frame:before{display:none}
+.game-frame:after{
+  opacity:.16;
+  background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(0,5,14,.2) 5px 6px),
+  radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(1,5,14,.35) 100%);
+}
+.game-host canvas{filter:none;image-rendering:pixelated}
+.modal{outline:0;outline-offset:0;box-shadow:0 25px 85px #000d}
+.modal:before{display:none}
+.modal h2{text-shadow:none}
+.close{width:36px;height:36px;right:15px;top:13px;font-size:23px}
+.action{background:#28384a;border-color:#71869a;color:#f1dfc8}
+.action:hover{background:#354a5e;border-color:#9bb4c9}
+.calendar-day{box-shadow:inset 0 1px rgba(255,255,255,.06),0 1px 2px #0005}
+.calendar-day.chosen{box-shadow:0 0 0 1px #0b1423,0 0 10px rgba(255,197,106,.18)}
+.intro-logo{text-shadow:2px 2px 0 #243a55,0 0 24px rgba(242,179,78,.12)}
+@media(max-width:600px){
+ .game-frame{box-shadow:0 14px 40px #000a}
+}
