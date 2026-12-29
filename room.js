@@ -295,19 +295,8 @@ export function startRoom(root,hint,onSelect,stateRef){
  cyl(.16,.22,walnut,0,.11,0,plant,10);
  for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant);leaf.rotation.z=Math.cos(i)*.3}
  // Additional calibrated pieces that were previously recorded but never built.
- const sofa2=group(-3.45,0,3.15,Math.PI/2);sofa2.userData.layoutName='Second lounge sofa';
- // Distinct two-seat sofa silhouette: plinth, upholstered seat, two cushions, back and rounded arms.
- box(1.82,.20,.78,blackSoft,0,.25,0,sofa2);
- box(1.78,.30,.72,sofaMat,0,.48,.02,sofa2);
- box(1.78,.60,.20,sofaMat,0,.82,-.29,sofa2);
- for(const x of [-.79,.79]){
-  const arm=box(.22,.48,.78,sofaMat,x,.64,.02,sofa2);arm.rotation.z=x<0?-.035:.035;
- }
- for(const x of [-.43,.43]){
-  const cushion=box(.78,.12,.57,mat('#66636a'),x,.67,.06,sofa2);
-  box(.70,.025,.50,mat('#706d74'),x,.74,.06,sofa2);
- }
- const synth=group(-1.45,0,-.77,Math.PI*1.5,'computer');synth.userData.layoutName='Analog synthesizer';
+  // Second sofa is already constructed in the lounge section above.
+   const synth=group(-1.45,0,-.77,Math.PI*1.5,'computer');synth.userData.layoutName='Analog synthesizer';
  box(1.15,.16,.55,blackSoft,0,.88,0,synth);
  for(let i=0;i<18;i++)box(.045,.025,.32,i%3?mat('#ddd8ce'):black,-.48+i*.056,.975,.02,synth);
  for(let i=0;i<8;i++){cyl(.035,.05,mat('#b9a58a'),-.42+i*.12,1.02,-.20,synth,10);cyl(.025,.04,purple,-.42+i*.12,1.02,.22,synth,10)}
