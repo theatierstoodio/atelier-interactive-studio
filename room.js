@@ -123,6 +123,13 @@ export function startRoom(root,hint,onSelect,stateRef){
  const fill=new THREE.AmbientLight('#fff0df',.32);scene.add(fill);
  const boothFill=new THREE.PointLight('#ffe3bd',.65,5);boothFill.position.set(0,2.25,-3.5);scene.add(boothFill);
 
+ // 5.6 x 5.6 m rug, centred in the 7 x 7 m main studio, using the supplied reference texture.
+ box(5.72,.045,5.72,mat('#21172c'),0,.045,1);
+ const rugTexture=new THREE.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAUCAIAAABEXSnwAAADVklEQVR42p1WTW/bRhAdUfxYaSV50Yok4vRgIwYSgwUKJOjBhwQ994/31EMPhHPwIQEKAxR12EReisqKVA9PHqxJym1KEMRKM7v7+Oa9WY5enSVElClFRLnWyWROj9dqu+FxMpnzz0ypqbz+xaM/NrflrnHTOIFOX4Uxa2tPRf1nF5o/s9lfLU3ldUy3q+2/IOhcqZRrrU9FR8xQYYznCyJ6//b1x/yOiMpdMzgnjsaIYoCrn4xoYUwqJZ5udJBaIvJc4O2+/v3mZ6B5k11hxTgat/u63deD5ANHuWvafR1HY9yYVRiDZctdA0zvfjrrwAW10Emm1K8vb54wlEqZa83851ovg8DzBdDgFV1iTo07tMXRmKMfXv1odvs///5yiq0joGUQcBiK68sCiEEG0pZBgOeRbV90KuVuCc46hXNBT+X1sWRYcW2tm50/6g7MIyHXul94tsxqu1ltN+Wu4SkuGi5cZ/pqu2E0RORlSqVSMhTXkCwCxpcpBeZSKTOlOHlt7dpajq6t9XzB8nJLCVWcsvZy9pvPfCAAMTGOwarxi3bUxmqNI4Vd40i5lsQzU8pV6kAfOr9Kzym9vyv4Jd5kV/Bap3xra90WwmNXgm5+x1MuVS4mrtdRQ4tofn9XlLsm1/r8KgUaLrZb9WQyx93vda4+MqUAsY8MdeSDAX9W5pYTxioQtX4ojEkmUSLEyxcvwI2xdhaGRPS5qjj7YjaVvlc1h4vZdDQKJqND1bZEVNZ1WdeXiwVnzsLw0DRV2yZCAIf0PSKSvodxIkRZ14gSURDGRFR9++RBK6wY5gb/dExRGFMYE0dj2A3S5pJ1SPV8kUzmj2Iac6hTuOGjw5WC24f6E1wxdto/2hJswYuwVly7cUNi87KYngD631ffMvAd78onAQPyfAF8LqapvPa/a2Ps4dJ2qqH3LcmqB4udwxigK3M7/kHI/w6oattD01wuFmVdu2gKY+AAyJmIEiFwIxP6NdamUsIBZv+trGt3NQj8+wBBZLMwxE7YZvCE6ms2EWIWhoUxl4sFsB6a42ECTKNR8Onhq5cp1e8rz3xbddyXaz2IJtfaRbMMArae61w3B/7wiWjwW2dQuS4Zp3o/LAZ/ubaFpDKl8q2lRxtyv0A+Ef0DgKhm/CGx5WMAAAAASUVORK5CYII=');
+ rugTexture.magFilter=THREE.NearestFilter;rugTexture.minFilter=THREE.NearestFilter;rugTexture.generateMipmaps=false;rugTexture.colorSpace=THREE.SRGBColorSpace;
+ const rugMat=new THREE.MeshStandardMaterial({map:rugTexture,roughness:1,metalness:0});
+ const rug=add(new THREE.PlaneGeometry(5.6,5.6),rugMat,0,.075,1);rug.rotation.x=-Math.PI/2;
+
  // Workstation at the centre, facing the booth window.
  const desk=group(0,0,.65,0,'computer');
  box(2.65,.12,1.12,black,0,.78,0,desk);
