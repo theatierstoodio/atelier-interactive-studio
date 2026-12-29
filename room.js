@@ -193,7 +193,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   box(.09,.07,.34,black,x,.99,.02,chair);
   const pad=sphere(.10,mat('#303139'),x,1.03,.02,chair);pad.scale.set(1.6,.35,1.7);
  }
- const back=sphere(.39,mat('#202127'),0,1.25,-.28,chair);back.scale.set(1.12,1.30,.30);
+ const chairBack=sphere(.39,mat('#202127'),0,1.25,-.28,chair);chairBack.scale.set(1.12,1.30,.30);
  const lumbar=sphere(.29,mat('#363840'),0,1.18,-.20,chair);lumbar.scale.set(1.0,.48,.25);
  box(.42,.07,.09,blackSoft,0,1.72,-.28,chair);
  for(const x of [-.16,.16])cyl(.035,.12,black,x,1.78,-.28,chair,12);
