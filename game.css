@@ -1,0 +1,14 @@
+.world-shell{position:fixed!important;inset:0;z-index:5;margin:0!important;max-width:none!important;border:0!important;border-radius:0!important;padding:0!important;background:#06080b}
+.world-shell .world-viewport{position:absolute!important;inset:0;height:100%!important;width:100%;max-height:none!important}
+.world-shell .arcade-controls{position:absolute!important;left:0;right:0;bottom:env(safe-area-inset-bottom,0);z-index:3;background:none!important;border:0!important;box-shadow:none!important;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.arcade-controls button{pointer-events:auto}
+.hud{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;z-index:3;display:flex;justify-content:space-between;gap:8px}
+.hud button{font:12px monospace;padding:8px;background:#0d1015cc;color:#fff;border:2px solid #fff6}
+.hud .dot{width:28px;height:28px;margin-left:6px}
+.modal-backdrop{z-index:50!important}
+.tv{position:fixed;inset:0;z-index:40;overflow:hidden}
+.tv .hole{position:absolute;left:50%;top:44%;width:min(78vw,540px);aspect-ratio:4/3;translate:-50% -50%;border-radius:12%;box-shadow:inset 0 0 40px #000,0 0 0 10px #111,0 0 0 30px #6b4a32,0 0 0 36px #2a1c12,0 0 0 200vmax #07080a;background:repeating-linear-gradient(#0000 0 3px,#0004 3px 4px);transition:scale 1.6s ease-in,opacity .3s 1.4s}
+.tv.go .hole{scale:6;opacity:0}
+.tv.go button{display:none}
+.tv button{position:absolute;left:50%;translate:-50%;bottom:12%;font:bold 16px monospace;padding:12px 22px;background:#eee9da;border:0}
+.tv button+button{bottom:4%;background:none;color:#fff;font-size:12px}
