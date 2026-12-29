@@ -211,7 +211,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   const table=group(-2.55,0,2.25,0,'book');table.userData.layoutName='Tree-log coffee table';
   cyl(.48,.28,walnutLight,0,.48,0,table,10);cyl(.4,.1,woodDark,0,.64,0,table,10);
   for(let i=0;i<10;i++){const a=i*Math.PI/5;const b=box(.16,.18,.12,woodDark,Math.cos(a)*.43,.5,Math.sin(a)*.43,table);b.rotation.y=a}
-  Magical educational book on coffee table.
+  // Magical educational book on coffee table.
  const book=group(-1.35,.72,1.15,0,'book');
  box(.48,.07,.34,mat('#322044'),0,0,0,book);
  box(.225,.018,.3,mat('#e3d3a9'),-.115,.045,0,book);
@@ -236,7 +236,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   tag(vinyl,'posters');
   const lava=group(.56,.05,0,0,'posters');lava.userData.layoutName='Purple lava lamp';
   cyl(.14,.08,blackSoft,0,.05,0,lava,12);cyl(.095,.58,glow('#4e257f'),0,.38,0,lava,12);cyl(.11,.06,blackSoft,0,.72,0,lava,12);sphere(.07,glow('#a64cf0'),0,.34,0,lava);
-  Wall-mounted walnut personal bookshelf near entrance.
+  // Wall-mounted walnut personal bookshelf near entrance.
  const cv=group(2.65,0,3.75,Math.PI,'cv');
  box(1.25,.12,.28,walnut,0,1.25,0,cv);
  box(1.25,.12,.28,walnut,0,.42,0,cv);
@@ -289,7 +289,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   for(let i=0;i<7;i++)box(.085,.34,.02,glow('#b27aee'),-.48+i*.16,2.0,.07,logo);tag(logo,'posters');
   const wallFrames=[{x:-4.76,z:-1.9,rot:0,color:'#a65ce7'},{x:-4.76,z:.1,rot:0,color:'#5aaec0'},{x:-4.76,z:2.1,rot:0,color:'#d7ad78'},{x:4.76,z:-2.35,rot:Math.PI,color:'#5aaec0'},{x:4.76,z:1.55,rot:Math.PI,color:'#a65ce7'},{x:1.9,z:4.76,rot:0,color:'#d7ad78'}];
   for(const f of wallFrames){const frame=group(f.x,0,f.z,f.rot,'posters');frame.userData.layoutName='Framed artist release';box(.82,.92,.07,walnut,0,1.85,0,frame);box(.70,.80,.025,blackSoft,0,1.85,.05,frame);box(.62,.72,.018,glow(f.color),0,1.85,.07,frame);box(.46,.045,.02,mat('#d6c6a5'),0,1.48,.09,frame)}
-  Ceiling suspended cords and spot housing details.
+  // Ceiling suspended cords and spot housing details.
  // Add a small plant and a few practical accessories.
  const plant=group(-2.95,0,3.55,0);plant.userData.layoutName='Studio plant';
  cyl(.16,.22,walnut,0,.11,0,plant,10);
