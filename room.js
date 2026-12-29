@@ -1,5 +1,9 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 const V=(x,y)=>new THREE.Vector2(x,y), PI=Math.PI;
 
 export function startRoom(root,hint,onSelect,stateRef){
@@ -8,16 +12,21 @@ export function startRoom(root,hint,onSelect,stateRef){
  const cam=new THREE.PerspectiveCamera(65,1,.1,40); cam.rotation.order='YXZ'; cam.position.set(0,1.6,3);
  const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  root.appendChild(ren.domElement);
- ren.domElement.style.cssText='width:100%;height:100%;image-rendering:pixelated;touch-action:none';
- ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ ren.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:none';
+ ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
  ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
- ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
+ ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;
+ const composer=new EffectComposer(ren);
+ composer.addPass(new RenderPass(scene,cam));
+ const bloom=new UnrealBloomPass(new THREE.Vector2(800,600),.78,.72,.76);
+ composer.addPass(bloom);
+ composer.addPass(new OutputPass());
 
  // pixel textures
  const canvas=(w,h,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h,0);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return {t,redraw:n=>{draw(g,w,h,n);t.needsUpdate=true}}};
  const noise=(base,rx,ry,lines=0)=>canvas(64,64,g=>{g.fillStyle=base;g.fillRect(0,0,64,64);for(let i=0;i<700;i++){g.fillStyle=i%2?'#ffffff12':'#00000030';g.fillRect(Math.random()*64|0,Math.random()*64|0,lines?14:2,lines?1:2)}},rx,ry).t;
  const M=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.8,...o});
- const concrete=M('#fff',{map:noise('#3a3e44',4,2)}), floor=M('#fff',{map:noise('#4a362a',5,5,1),roughness:.55}),
+ const concrete=M('#fff',{map:noise('#3a3e44',4,2)}), floor=new THREE.MeshPhysicalMaterial({color:'#fff',map:noise('#4a362a',5,5,1),roughness:.24,metalness:.16,clearcoat:.92,clearcoatRoughness:.2}),
   wood=M('#fff',{map:noise('#6d4a33',2,1,1),roughness:.5}), fabric=M('#fff',{map:noise('#2b3442',3,3)}), cushion=M('#fff',{map:noise('#39465a',2,2)}),
   black=M('#0d1015',{roughness:.45}), metal=M('#8a929c',{metalness:.7,roughness:.35}), white=M('#d8d5cc'), leaf=M('#3f7048'), skin=M('#b98768'),
   glow=M('#111',{emissive:accent,emissiveIntensity:1.8}), red=M('#300',{emissive:'#ff2a20',emissiveIntensity:2}),
@@ -304,7 +313,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  const interact=()=>target&&onSelect(target);
  const key=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),on=e.type==='keydown';if(/^(arrow|[wasd]$)/.test(k)){keys[k]=on;e.preventDefault()}else if(on&&(k==='enter'||k===' ')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact()}};
  addEventListener('keydown',key);addEventListener('keyup',key);
- const size=()=>{const w=root.clientWidth||800,h=root.clientHeight||600;ren.setSize(w/2.2,h/2.2,false);cam.aspect=w/h;cam.fov=w<h?80:62;cam.updateProjectionMatrix()};
+ const size=()=>{const w=root.clientWidth||800,h=root.clientHeight||600;ren.setSize(w,h,false);composer.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?80:62;cam.updateProjectionMatrix()};
  const ro=new ResizeObserver(size);ro.observe(root);size();
  const clock=new THREE.Clock();
  // Smooth, continuous movement with a little delayed weight and gentle sway.
@@ -333,13 +342,13 @@ export function startRoom(root,hint,onSelect,stateRef){
   cam.rotation.set(pitch,yaw,lean+Math.sin(bobPhase*.5)*.006*bobAmount);
   const live=s==='LIVE SESSION',late=s==='AFTER HOURS';
   me.visible=live;chair.position.set(live?2.85:2.45,0,live?-2.25:-1.7);chair.rotation.y=live?0:.8;head.position.y=1.42+Math.sin(t*4)*.012;
-  amb.intensity=late?.6:1.7;sun.intensity=late?.25:.8;
+  amb.intensity=late?.48:1.12;sun.intensity=late?.18:.62;
   plants.forEach((p,i)=>p.rotation.z=Math.sin(t*.8+i)*.03);leds.forEach((l,i)=>l.visible=Math.sin(t*(live?9:2)+i*2.3)>.3);disc.rotation.y=t*2;
   if(t-last>.1){last=t;tvTex.redraw(t);daw.redraw(live?t:0)}
   ray.setFromCamera(V(0,0),cam);let o=ray.intersectObjects(scene.children,true)[0]?.object;while(o&&!o.userData.panel)o=o.parent;
   target=o?.userData.panel||null;hint.textContent=target?'A: '+names[target]:'';
-  ren.render(scene,cam)};
+  composer.render()};
  loop();
  return {keys,interact,setColor:c=>{accent.set(c);glow.emissive.set(c);signMat.color.set(c);tinted.forEach(l=>l.color.set(c));localStorage.setItem('atelier-color',c)},
-  dispose(){cancelAnimationFrame(raf);ro.disconnect();removeEventListener('keydown',key);removeEventListener('keyup',key);ren.dispose();el.remove()}};
+  dispose(){cancelAnimationFrame(raf);ro.disconnect();removeEventListener('keydown',key);removeEventListener('keyup',key);composer.dispose();ren.dispose();el.remove()}};
 }
