@@ -42,7 +42,6 @@ jobs:
           mkdir -p visual-inspection
           node --input-type=module <<'NODE'
           import { chromium } from 'playwright';
-          import { writeFile } from 'node:fs/promises';
           const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl']});
           const page = await browser.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:1});
           page.on('pageerror', e => console.error('PAGE ERROR:', e.message));
@@ -50,15 +49,14 @@ jobs:
           await page.waitForTimeout(6500);
           await page.evaluate(() => { const intro=document.querySelector('.tv button:nth-of-type(2)'); if(intro) intro.click(); });
           await page.waitForTimeout(1800);
-          await page.waitForFunction(() => window.__atelierRoom?.current?.inspectView, {timeout:15000});
+          await page.waitForFunction(() => typeof window.__atelierRoom?.current?.inspectView === 'function', null, {timeout:20000});
           const views=['entrance','workstation','booth','left','right','ceiling'];
           for (const view of views) {
             await page.evaluate(v => window.__atelierRoom.current.inspectView(v),view);
             await page.waitForTimeout(700);
-            const dataUrl = await page.locator('.world-viewport canvas').evaluate(canvas => canvas.toDataURL('image/png'));
-            await writeFile(`visual-inspection/${view}.png`, Buffer.from(dataUrl.split(',')[1], 'base64'));
+            await page.screenshot({path:`visual-inspection/${view}.png`,fullPage:false,animations:'disabled',timeout:15000});
           }
-          await page.screenshot({path:'visual-inspection/interface.png',fullPage:true});
+          await page.screenshot({path:'visual-inspection/interface.png',fullPage:false,animations:'disabled',timeout:15000});
           await browser.close();
           NODE
       - name: Upload inspection images
