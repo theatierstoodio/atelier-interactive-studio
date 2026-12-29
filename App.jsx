@@ -39,80 +39,106 @@ function StudioScene({onSelect,roomState}){
   class Room extends Phaser.Scene{
    constructor(){super('room')}
    create(){
-    const g=this,w=1200,h=720;
-    const rect=(x,y,ww,hh,color,stroke=null,sw=2)=>{const o=g.add.rectangle(x,y,ww,hh,color);if(stroke!==null)o.setStrokeStyle(sw,stroke);return o};
-    const text=(x,y,s,size=12,color='#e7d4b8',origin=.5)=>g.add.text(x,y,s,{fontFamily:'monospace',fontSize:size+'px',color,stroke:'#101827',strokeThickness:3}).setOrigin(origin);
-    // Deep underground room: wall, floor and perspective seams
-    rect(600,265,1200,530,0x182338);
-    g.add.triangle(600,555,0,0,1200,0,1080,165,0x111a2a).setOrigin(.5);
-    rect(600,625,1200,190,0x101522);
-    g.add.line(0,0,535,1200,535,0x35435a,.9);
-    for(let i=0;i<9;i++){g.add.line(0,0,535,120+i*120,720,0x26354a,.35);g.add.line(0,0,535,1080-i*120,720,0x26354a,.35)}
-    // Ceiling beams, exposed ventilation and warm practical lighting
-    rect(600,32,1200,64,0x0d1523);rect(600,57,1200,8,0x35445a);
-    [140,1060].forEach(x=>{rect(x,105,14,100,0x465266);rect(x,155,28,8,0x718095)});
-    rect(600,88,540,18,0x27364b,0x59677b,2);rect(600,88,500,5,0xe39a51);
-    [245,600,955].forEach(x=>{rect(x,118,180,5,0xe9a75b);rect(x,123,180,18,0xb86e3d).setAlpha(.18)});
-    // Acoustic wall treatment, bass traps and dark timber slats
-    for(let x=45;x<1160;x+=95){
-      rect(x,265,74,260,0x202e43,0x3d4c62,2);
-      for(let y=150;y<385;y+=13)g.add.line(0,x-29,y,x+29,y,0x40516a,.48);
+    const scene=this;
+    const tex=this.textures.createCanvas('atelier-room-art',600,360);
+    const c=tex.getContext();
+    const box=(x,y,w,h,fill,stroke=null)=>{c.fillStyle=fill;c.fillRect(x,y,w,h);if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1)}};
+    const line=(x1,y1,x2,y2,color='#000',width=1)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+    const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
+    const glow=(x,y,r,color)=>{const gr=c.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)};
+    const label=(x,y,s,color='#e8c99a',size=6)=>{c.fillStyle=color;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)};
+    // Architectural shell and perspective
+    const wall=c.createLinearGradient(0,35,0,270);wall.addColorStop(0,'#1b2635');wall.addColorStop(.58,'#273142');wall.addColorStop(1,'#151e2a');box(0,0,600,360,'#0a111c');box(0,35,600,238,wall);
+    const floor=c.createLinearGradient(0,255,0,360);floor.addColorStop(0,'#26242a');floor.addColorStop(1,'#0c121c');box(0,255,600,105,floor);
+    // Ceiling, beams, pipes and practical amber light
+    box(0,0,600,42,'#0b121d');box(0,31,600,8,'#354052');box(0,39,600,3,'#080d16');
+    [55,175,425,545].forEach(x=>{box(x,8,7,30,'#384657');box(x-2,26,11,3,'#667180')});
+    box(115,13,370,9,'#303b49');box(125,15,350,2,'#9b6946');box(72,39,456,3,'#d58a45');glow(300,45,95,'rgba(216,139,70,.15)');
+    [100,300,500].forEach(x=>{box(x-32,40,64,2,'#e4a65d');glow(x,47,45,'rgba(226,157,83,.12)')});
+    // Wall concrete texture
+    for(let i=0;i<180;i++){const x=(i*73)%600,y=48+(i*37)%202;box(x,y,1,1,i%3?'#344050':'#111a27')}
+    // Acoustic treatment: side bass traps and alternating fabric panels
+    box(0,52,30,190,'#101925');box(570,52,30,190,'#101925');
+    [35,88,141,194,247,300,353,406,459,512].forEach((x,i)=>{
+      box(x,76,40,145,i%2?'#202d3d':'#1b2939','#526072');
+      for(let y=82;y<218;y+=5)line(x+4,y,x+36,y,i%2?'#354456':'#2b3b4e');
+      line(x+6,80,x+6,216,'#121d2a');
+    });
+    [8,562].forEach(x=>{box(x,57,24,185,'#111a26','#6a5147');for(let y=65;y<235;y+=9)box(x+4,y,16,2,'#4a3c3b')});
+    // Rear shelving with small hardware, records and plants
+    box(42,91,103,67,'#0c1420','#75604e');box(42,122,103,4,'#a16c49');box(42,155,103,4,'#a16c49');
+    for(let i=0;i<7;i++){box(49+i*13,99,9,21,['#41536a','#70483e','#344e5d'][i%3]);line(51+i*13,101,51+i*13,117,'#b28a64')}
+    for(let i=0;i<5;i++){box(48+i*18,130,13,20,'#25384b');box(51+i*18,134,7,2,'#7a8a99')}
+    // Wall art / framed release posters
+    const poster=(x,y,bg,top,bottom)=>{box(x,y,48,68,'#080e17','#927458');box(x+3,y+3,42,51,bg);box(x+7,y+8,34,2,'#d6a86a');dot(x+24,y+27,10,'#d68c55');box(x+8,y+42,32,2,'#111b29');label(x+24,y+61,top,'#ead3b1',5);label(x+24,y+66,bottom,'#7da9bf',4)};
+    poster(164,76,'#30445a','ROOM 01','ATELIER');poster(390,78,'#543b3b','SOUND','IN MOTION');
+    // Wall-mounted calendar, legible and visually distinct
+    box(47,174,70,65,'#0a121d','#8291a0');box(47,174,70,12,'#29415b');label(82,183,'STUDIO / DATES','#f2d5a5',6);
+    for(let i=0;i<7;i++){box(54+(i%7)*8,194,6,6,'#35465b');box(54+(i%7)*8,204,6,6,'#35465b');box(54+(i%7)*8,214,6,6,'#35465b')}
+    box(77,205,6,6,'#d98d4f');label(82,233,'BOOKINGS','#75d9ed',5);
+    // Door and illuminated Atelier plaque
+    box(520,82,61,163,'#080f19','#596879');box(525,87,51,153,'#172536','#3e5062');box(532,96,37,137,'#1d2c3c');
+    box(537,108,27,2,'#40556b');dot(566,165,2,'#d9a25d');box(527,69,48,9,'#213d54','#6bd4ef');label(551,76,'ATELIER','#bcecff',6);glow(551,75,25,'rgba(77,196,231,.12)');
+    // THE VISION display integrated into wall
+    box(250,79,104,66,'#080d16','#718293');box(255,84,94,53,'#172c42');
+    const screen=c.createLinearGradient(255,85,349,137);screen.addColorStop(0,'#243f59');screen.addColorStop(1,'#0c1828');box(256,85,92,51,screen);
+    glow(302,111,35,'rgba(214,135,72,.25)');dot(302,111,13,'#b77b53');box(267,126,69,2,'#e1b06b');label(302,151,'THE VISION','#eac18a',6);
+    // Floorboards, perspective seams and cable runs
+    for(let i=0;i<11;i++){const yy=265+i*10;line(0,yy,600,yy,'#3a3437',1);line(300,yy,300+(i-4)*43,360,'#171c25',1)}
+    for(let i=0;i<8;i++){line(45+i*72,257,15+i*84,360,'#51413a',1)}
+    // Desk: thick timber top, shadow, metal legs and front fascia
+    box(124,250,366,12,'#090e16');box(119,242,374,12,'#80583f','#c08a5b');box(125,246,362,3,'#c39468');box(137,254,9,72,'#252b33');box(466,254,9,72,'#252b33');box(142,263,324,49,'#29262a','#5a463d');box(150,269,308,3,'#49362f');
+    // Main display, DAW lanes and meter bridge
+    box(220,154,180,91,'#080d14','#8291a0');box(225,159,170,80,'#101e2d','#304e68');box(232,166,156,9,'#1c344b');
+    label(310,173,'ATELIER  /  SESSION 04','#a9d8e9',5);
+    for(let i=0;i<8;i++){const yy=181+i*6;box(233,yy,24,3,'#31465b');for(let j=0;j<5;j++){const ww=7+(i*j*3)%23;box(263+j*23,yy,ww,3,['#5bb9ca','#d99a55','#8299c2'][j%3])}}
+    box(233,232,154,2,'#6bcce1');box(298,245,24,8,'#3c4653');box(289,251,42,3,'#6e7781');
+    // Studio monitors, cones, stands and small indicator LEDs
+    const speaker=x=>{box(x-24,180,48,66,'#101a28','#728091');box(x-20,184,40,58,'#1b2a3b');dot(x,204,15,'#070d15');dot(x,204,10,'#3d6279');dot(x,204,4,'#8da9ad');dot(x,231,6,'#070d15');dot(x,231,3,'#b17850');dot(x+17,189,2,'#7ee2e9');box(x-16,248,32,3,'#46515d')};
+    speaker(183);speaker(437);
+    // Interface, keyboard, pads, faders, cables
+    box(270,244,76,7,'#111a26','#6c7d8e');for(let i=0;i<17;i++)box(275+i*4,246,2,3,i%3?'#c3c4bd':'#6d8396');
+    box(357,238,39,12,'#17283a','#6e8193');for(let i=0;i<4;i++){dot(363+i*9,244,2,['#6dd9e7','#d99a55','#8395b1','#d56d4c'][i])}
+    box(410,242,40,8,'#182a3a','#637b91');for(let i=0;i<4;i++)box(414+i*9,244,3,4,'#a2b3c2');
+    // Outboard rack on right, with knobs and illuminated meters
+    box(493,184,25,137,'#0b121d','#69798b');for(let i=0;i<4;i++){box(497,190+i*31,17,25,'#1d2b3b','#45576b');for(let j=0;j<3;j++)dot(501+j*6,198+i*31,1.5,['#d89a55','#78cbd5','#8c9db1'][j]);box(500,207+i*31,11,2,'#72899c')}
+    // Chair and producer silhouette, state-aware
+    if(roomState!=='AVAILABLE'&&roomState!=='AFTER HOURS'){
+      box(267,291,67,7,'#080d16');box(278,260,46,31,'#263b53','#8d6650');box(283,264,36,22,'#334d69');box(298,291,5,28,'#6a5147');box(277,316,47,4,'#6a5147');dot(301,242,9,'#bd8667');box(293,250,17,22,'#304b68');box(291,232,20,5,'#17202b');dot(292,241,2,'#10151d');dot(310,241,2,'#10151d');
+    }else{
+      box(277,271,48,7,'#17202b');box(289,278,22,32,'#25394d','#6d574a');line(300,310,300,326,'#9a7354',3);line(300,326,282,332,'#9a7354',2);line(300,326,319,332,'#9a7354',2);
     }
-    [65,1135].forEach(x=>{rect(x,350,48,350,0x101a2a,0x536178,3);for(let y=190;y<520;y+=20)rect(x,y,34,4,0x35475d)});
-    // Back wall shelving and studio gear
-    rect(190,340,185,155,0x101725,0x536178,3);
-    for(let y of [290,345,400]){rect(190,y,165,5,0x9a6848);for(let i=0;i<5;i++)rect(125+i*30,y-18,18,30,0x273b54,0x64738a,1)}
-    // Framed posters and art prints
-    const poster=(x,y,c,title,sub)=>{rect(x,y,112,142,0x0c1421,0x9a795d,4);rect(x,y-8,94,105,c,0x4c5c70,2);g.add.circle(x,y-10,23,0xe1a45d,.7);g.add.rectangle(x,y+12,68,8,0x101827,.7);text(x,y+53,title,9,'#f5d6aa');text(x,y+67,sub,7,'#8eb9d1')};
-    poster(420,240,0x244766,'ATELIER','VOL. 01');poster(985,250,0x633e3b,'SOUND','IN MOTION');
-    // Wall calendar: intentionally prominent and clickable
-    rect(170,245,150,155,0x0b1421,0x6e879d,4);rect(170,194,150,34,0x244361,0x6e879d,2);
-    text(170,194,'STUDIO CALENDAR',12,'#f8d69e');
-    for(let i=0;i<7;i++)rect(120+i%4*30,244+Math.floor(i/4)*34,22,22,0x263c58,0x6786a2,1);
-    text(170,310,'BOOK A SESSION',10,'#7fe1ff');
-    const calZone=g.add.zone(170,260,180,190).setInteractive({useHandCursor:true});calZone.on('pointerdown',()=>onSelect('calendar'));
-    // Main desk and workstation
-    rect(600,500,690,36,0x614532,0x9d704d,4);rect(600,521,620,74,0x302a2b,0x71503f,3);
-    rect(600,475,480,14,0xb77b50);
-    // Computer monitor and DAW screen
-    rect(600,360,360,220,0x080d16,0x687d94,8);rect(600,360,334,192,0x12263a,0x294a68,2);
-    rect(600,286,300,18,0x1d3b55);text(600,286,'ATELIER  /  SESSION 01',11,'#9be5f4');
-    for(let i=0;i<13;i++){const hh=18+(i*29%76);rect(475+i*21,390-hh/2,11,hh,[0x5dc4df,0xe7a454,0x8e9dc4][i%3])}
-    rect(600,444,280,2,0x74d9f3);text(600,465,'DAW  •  MIX BUS  •  48 kHz',8,'#9cb6d0');
-    // Keyboard, controller, interface, nearfield monitors
-    rect(600,493,235,17,0x111827,0x7d8b9b,2);for(let i=0;i<17;i++)rect(505+i*12,490,8,7,0x9aa9b9);
-    rect(815,478,76,38,0x172b3d,0x71849a,2);for(let i=0;i<3;i++)g.add.circle(795+i*19,479,4,0xe8a451);
-    [345,855].forEach((x,i)=>{rect(x,400,104,178,0x182438,0x71849a,4);rect(x,380,80,10,0x263b55);g.add.circle(x,400,34,0x080e18).setStrokeStyle(5,0xc17b4c);g.add.circle(x,400,13,0x284e6a).setStrokeStyle(3,0x7ed7ed);g.add.circle(x,455,14,0x080e18).setStrokeStyle(3,0x9c6d51);text(x,505,i===0?'LEFT MON':'RIGHT MON',8,'#a5b7c8')});
-    // Rack with outboard gear and LED meters
-    rect(1000,470,112,220,0x101a29,0x66778d,3);
-    for(let y=390;y<555;y+=43){rect(1000,y,88,34,0x202e40,0x465d76,2);for(let i=0;i<5;i++)g.add.circle(972+i*14,y,3,[0x67d5e8,0xe6a45c,0x8a9fbe][i%3]);rect(1020,y,26,4,0x8ca1b7)}
-    // Character at desk, chair and headphone silhouette
-    rect(600,610,140,20,0x101522,0x536178,3);rect(600,565,100,76,0x26364d,0x8a5e4a,3);
-    g.add.circle(600,535,23,0xc88d68);rect(600,570,48,53,0x253d5b);
-    g.add.arc(600,534,31,190,350,false,0xd4a15f,1).setStrokeStyle(5,0xd4a15f);
-    // Coffee, cables, plant and small lived-in details
-    rect(730,480,28,23,0x6b4030,0xb57b50,2);rect(730,467,34,5,0xe0b17a);
-    for(let i=0;i<6;i++)g.add.line(0,740+i*12,520,790+i*20,700,0x8d6b52,.55);
-    rect(1100,570,48,78,0x26374a,0x65788d,2);for(let i=0;i<5;i++){g.add.line(0,1120,565,1070+i*23,475-i*10,0x5c946d,1.8)}
-    // Entrance door and glowing sign
-    rect(1100,310,140,390,0x0b1420,0x64778d,5);rect(1100,310,112,360,0x17273b,0x344c67,3);
-    rect(1100,180,92,28,0x223d54,0x69d9ff,2);text(1100,180,'ATELIER',12,'#9ceaff');
-    g.add.circle(1145,330,5,0xe8b16b);
-    // Small cinematic wall screen
-    rect(790,220,165,104,0x080e18,0x73859a,4);rect(790,220,145,82,0x1d4260);
-    text(790,210,'THE VISION',10,'#f4c27b');g.add.circle(790,220,22,0xd18c52,.5);
-    const visionZone=g.add.zone(790,220,175,115).setInteractive({useHandCursor:true});visionZone.on('pointerdown',()=>onSelect('vision'));
-    // Room light and mood overlay
-    rect(600,350,1200,700,0x172b43).setAlpha(roomState==='AFTER HOURS' ? .28 : .12).setDepth(8);
-    if(roomState==='AFTER HOURS')rect(600,350,1200,700,0x050b18).setAlpha(.28).setDepth(9);
-    // Hotspots, clear labels and subtle floating markers
-    const hotspot=(id,x,y,label)=>{const t=text(x,y,label,11,'#a9eaff');t.setDepth(12);const marker=g.add.circle(x,y-20,4,0x69d9ff).setDepth(12);marker.setStrokeStyle(2,0xd8f6ff);const zone=g.add.zone(x,y,190,70).setInteractive({useHandCursor:true}).setDepth(13);zone.on('pointerover',()=>{t.setColor('#ffe0a6');marker.setScale(1.7)});zone.on('pointerout',()=>{t.setColor('#a9eaff');marker.setScale(1)});zone.on('pointerdown',()=>onSelect(id))};
-    hotspot('calendar',170,365,'OPEN CALENDAR  ↗');hotspot('computer',600,610,'SERVICES / BOOKING');hotspot('speakers',345,550,'MUSIC & BEATS');hotspot('posters',420,340,'SELECTED WORK');hotspot('door',1100,650,'CONTACT / LOCATION');
-    text(34,30,'ATELIER  /  THE UNDERGROUND ROOM',16,'#e6d5bd',0);text(1165,30,roomState,12,'#ffc56a',1);
-    text(600,685,'CLICK THE OBJECTS TO EXPLORE THE STUDIO',9,'#7e9ab8');
+    // Warm desk lamp, mug, loose notes, plant and cable detail
+    box(151,219,3,24,'#8c674a');line(153,220,170,211,'#bd8b5a',3);box(164,207,14,5,'#d99c57');glow(170,215,36,'rgba(232,158,78,.22)');
+    box(205,235,17,7,'#d7c6a9');line(208,236,218,236,'#9d876f',1);box(370,231,12,10,'#6d4031','#c18b60');box(369,229,14,2,'#e4c49b');
+    // cables looping below desk
+    for(let i=0;i<5;i++){c.strokeStyle=['#090e16','#5d493c','#1a2c3d'][i%3];c.lineWidth=1;c.beginPath();c.moveTo(180+i*48,258);c.bezierCurveTo(170+i*45,285,210+i*40,296,190+i*45,321);c.stroke()}
+    // Side plant and floor crate
+    box(555,267,28,29,'#1b2831','#566b5d');for(let i=0;i<7;i++){line(569,271,552+(i%4)*9,244+Math.floor(i/4)*9,'#638a69',2)}
+    box(39,278,55,39,'#171f2b','#5d4d40');for(let i=0;i<4;i++)box(44+i*12,285,8,27,'#273b50');
+    // Fine details: wall conduit, sockets, acoustic labels, floor light spill
+    line(18,45,18,235,'#536071',2);line(22,45,22,235,'#182535',2);box(15,236,12,7,'#47505b');
+    box(474,228,20,12,'#111b28','#607184');dot(480,234,2,'#d88b4a');dot(488,234,2,'#73d3e2');
+    glow(305,258,120,'rgba(199,122,61,.10)');glow(545,251,55,'rgba(62,135,171,.08)');
+    // Restrained pixel grain and vignette
+    for(let i=0;i<420;i++){const x=(i*97)%600,y=(i*53)%360;box(x,y,1,1,i%2?'rgba(220,222,224,.08)':'rgba(0,0,0,.12)')}
+    const vignette=c.createRadialGradient(300,175,90,300,175,370);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(2,7,15,.55)');box(0,0,600,360,vignette);
+    if(roomState==='AFTER HOURS'){box(0,0,600,360,'rgba(3,8,17,.42)');glow(302,111,55,'rgba(52,115,157,.12)');glow(170,215,35,'rgba(0,0,0,0)')}
+    tex.refresh();
+    this.add.image(600,360,'atelier-room-art').setDisplaySize(1200,720).setDepth(0);
+    const addHotspot=(id,x,y,w,h,labelText)=>{const z=this.add.zone(x,y,w,h).setInteractive({useHandCursor:true}).setDepth(5);const t=this.add.text(x,y+h/2+12,labelText,{fontFamily:'monospace',fontSize:'12px',color:'#b9eaff',backgroundColor:'#091522cc',padding:{x:7,y:4}}).setOrigin(.5).setDepth(6);z.on('pointerover',()=>t.setColor('#ffd18a'));z.on('pointerout',()=>t.setColor('#b9eaff'));z.on('pointerdown',()=>onSelect(id))};
+    addHotspot('calendar',164,405,180,160,'OPEN CALENDAR ↗');
+    addHotspot('computer',620,500,370,240,'SERVICES / BOOKING');
+    addHotspot('speakers',365,405,270,190,'MUSIC & BEATS');
+    addHotspot('posters',420,205,135,150,'SELECTED WORK');
+    addHotspot('door',1100,330,160,360,'CONTACT / LOCATION');
+    addHotspot('vision',600,220,220,150,'THE VISION ↗');
+    this.add.text(28,22,'ATELIER  /  THE UNDERGROUND ROOM',{fontFamily:'monospace',fontSize:'16px',color:'#e6d5bd',stroke:'#080d18',strokeThickness:4}).setDepth(8);
+    this.add.text(1172,22,roomState,{fontFamily:'monospace',fontSize:'12px',color:'#ffc56a',stroke:'#080d18',strokeThickness:4}).setOrigin(1,0).setDepth(8);
+    this.add.text(600,692,'EXPLORE THE ROOM  ·  SELECT AN OBJECT',{fontFamily:'monospace',fontSize:'10px',color:'#9db0c8',stroke:'#080d18',strokeThickness:3}).setOrigin(.5).setDepth(8);
    }
   }
-  game.current=new Phaser.Game({type:Phaser.AUTO,width:1200,height:720,parent:host.current,backgroundColor:'#101522',pixelArt:true,antialias:false,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Room]});
+  game.current=new Phaser.Game({type:Phaser.CANVAS,width:1200,height:720,parent:host.current,backgroundColor:'#0a111c',pixelArt:true,antialias:false,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Room]});
   return()=>{game.current?.destroy(true);game.current=null};
  },[onSelect,roomState]);
  return <div className="game-frame"><div ref={host} className="game-host"/></div>
