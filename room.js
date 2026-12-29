@@ -37,14 +37,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(10,3.45,.22,wall,0,1.62,-4.05);box(10,3.45,.22,wall,0,1.62,4.05);box(.22,3.45,8,wall,-5.05,1.62,0);box(.22,3.45,8,wall,5.05,1.62,0);
  // Pixel-tile timber floor with visible block joints.
  for(let z=-3.6;z<3.7;z+=.8)for(let x=-4.5;x<4.8;x+=.8){box(.78,.035,.78,mat(((Math.round(x+z)*3)%2)?'#30162e':'#4a203f'),x,.015,z)}
- // Window moved to the clear front wall, leaving room beside it for the booth entrance.
- const frontWindow=group(-.85,0,3.88,0);
- box(5.35,2.55,.12,mat('#080817'),0,2.05,0,frontWindow);
- box(5.2,2.4,.035,glow('#090c28'),0,2.05,.09,frontWindow);
- for(let i=0;i<14;i++){const x=-2.5+i*.385,h=.5+(i*37%13)*.105;box(.32,h,.08,mat(i%3?'#17102f':'#24113e'),x,.86+h/2,.15,frontWindow);for(let j=0;j<Math.floor(h*5);j++)box(.045,.055,.015,glow((i+j)%3?'#ff4d9d':'#ffc45c'),x-.1+(j%3)*.1,.95+Math.floor(j/3)*.14,.21,frontWindow)}
- for(let i=0;i<11;i++){const x=-2.45+i*.49;box(.025,2.55,.09,wood,x,2.05,.22,frontWindow)}
- box(5.4,.12,.15,pink,0,.78,.28,frontWindow);box(5.4,.12,.15,pink,0,3.32,.28,frontWindow);box(.12,2.55,.15,pink,-2.68,2.05,.28,frontWindow);box(.12,2.55,.15,pink,2.68,2.05,.28,frontWindow);
- // Distant pixel skyline layers and glowing moon.
+ // Removed the misplaced wide window to the left of the booth door; the cyan window is on its right.\n // Distant pixel skyline layers and glowing moon.
  cyl(.48,.08,glow('#c5a6ed'),1.55,2.9,3.58,scene,8);
  // Wall acoustic panels: chunky fabric blocks with pixel seams.
  for(const side of [-1])for(let i=0;i<6;i++){const z=-2.9+i*1.08;box(.12,1.55,.82,mat('#17152b'),side*4.82,1.9,z);box(.08,1.38,.68,fabric,side*4.74,1.9,z);for(let j=0;j<5;j++)box(.025,1.2,.035,mat(j%2?'#303b68':'#11172e'),side*4.69,1.9,z-.25+j*.125)}
@@ -113,14 +106,21 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.42,.1,.25,mat('#11111e'),-.35,.77,.02,media);box(.16,.035,.1,cyan,-.35,.84,.02,media);
  // Controller with unmistakable simple buttons.
  box(.34,.09,.2,mat('#27243c'),.45,.78,.02,media);cyl(.035,.025,pink,.37,.84,.02,media,8);cyl(.025,.025,cyan,.52,.84,.02,media,8);
- // Large vinyl library and turntable, positioned along the back-right wall.
+ // Thicker vinyl cabinet with a proper top surface and record storage.
  const library=group(4.55,0,.15,-Math.PI/2,'posters');
- box(1.1,2.25,.48,mat('#25152e'),0,1.12,0,library);
- for(const y of [.42,1.15,1.88])box(1.05,.07,.5,wood,0,y,0,library);
- for(let i=0;i<19;i++){const x=-.48+i*.052;box(.045,.62,.34,[purple,pink,cyan,blue,wood][i%5],x,.78,.02,library);box(.026,.08,.012,lightmat,x,.78,.2,library)}
- const turntable=group(3.25,0,.75,0);
- box(1.05,.14,.82,mat('#21172d'),0,.85,0,turntable);cyl(.31,.045,mat('#151522'),0,.95,0,turntable,16);cyl(.24,.018,mat('#3d315a'),0,.98,0,turntable,16);cyl(.035,.04,pink,0,1.0,0,turntable,8);
- box(.06,.3,.06,mat('#d6b7d8'),.42,1.08,-.24,turntable);
+ box(1.28,2.25,.78,mat('#25152e'),0,1.12,0,library);
+ box(1.34,.14,.84,wood,0,2.22,0,library);
+ box(1.34,.12,.84,wood,0,.12,0,library);
+ for(const y of [.48,1.18,1.88])box(1.25,.09,.78,wood,0,y,0,library);
+ for(let i=0;i<19;i++){const x=-.52+i*.058;box(.05,.58,.52,[purple,pink,cyan,blue,wood][i%5],x,.82,.02,library);box(.028,.08,.015,lightmat,x,.82,.29,library)}
+ // Turntable sits visibly on the thick cabinet top, not on a separate table.
+ const turntable=group(0,2.31,-.02,0,'posters');
+ box(.98,.12,.66,mat('#21172d'),0,0,0,turntable);
+ box(.9,.025,.58,mat('#3b2852'),0,.073,0,turntable);
+ cyl(.28,.035,mat('#151522'),-.08,.105,0,turntable,16);
+ cyl(.22,.018,mat('#3d315a'),-.08,.13,0,turntable,16);
+ cyl(.035,.035,pink,-.08,.15,0,turntable,8);
+ box(.045,.26,.045,mat('#d6b7d8'),.34,.2,-.2,turntable);
  // Keep the booth door exactly where it is; remove the floating blue panel in front of it.
  const booth=group(3.55,0,3.82,0,'door');
  box(1.18,2.35,.13,mat('#20132d'),0,1.18,0,booth);box(1.02,2.18,.04,mat('#392047'),0,1.18,-.08,booth);
