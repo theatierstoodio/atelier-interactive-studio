@@ -47,7 +47,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.14,H,2,white,-3.5,H/2,-3.5);
  box(.14,H,2,white,3.5,H/2,-3.5);
  // Booth partition with clear viewing window and separate door.
- box(1.05,H,.16,white,-2.975,H/2,partition);
+ box(.08,H,.16,white,-3.46,H/2,partition);\n box(1.4,H,.16,white,-1.75,H/2,partition);
  box(2.15,H,.16,white,2.425,H/2,partition);
  box(1.15,.62,.16,white,-1.875,2.39,partition);
  box(1.15,.5,.16,white,-1.875,.25,partition);
@@ -193,7 +193,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(const y of [.43,.85,1.25])box(.62,.035,.43,woodDark,0,y,0,vinyl);
  for(let i=0;i<15;i++){const x=-.27+i*.038;box(.028,.34,.31,[mat('#342a4b'),mat('#743b5a'),mat('#344e58'),mat('#a18b68')][i%4],x,.64,.02,vinyl)}
  // Turntable and record on top of cabinet.
- const deck=group(0,1.62,0,0,'posters');
+ const deck=group(2.75,1.62,.35,-Math.PI/2,'posters');
  box(.58,.08,.38,blackSoft,0,0,0,deck);
  cyl(.15,.018,mat('#2d2d33'),-.05,.055,0,deck,20);
  cyl(.12,.012,black,.0,.07,0,deck,20);
