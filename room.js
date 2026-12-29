@@ -142,44 +142,62 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(1.34,.81,.018,glow('#101322'),-.1,1.55,-.335,desk);
  for(let i=0;i<8;i++){box(.1,.07+(i%3)*.06,.012,[glow('#9c48e8'),glow('#5dc4d5'),glow('#f0a36d')][i%3],-.66+i*.16,1.37,-.32,desk)}
  box(.62,.42,.035,blackSoft,-.1,1.07,-.32,desk);
- // Compact nearfield solo pair on desk.
+ // Compact vertical nearfield monitors with visible woofer, tweeter and front port.
  const soloGroups=[];
  for(const x of [-.98,.98]){
   const sp=group(x,0,-.18,0,'speakers');soloGroups.push(sp);
-  box(.34,.48,.3,black,0,1.18,0,sp);
-  cyl(.105,.035,mat('#34343a'),0,1.18,.16,sp,16);
-  cyl(.052,.026,mat('#aeb0b6'),0,1.37,.16,sp,12);
-  box(.12,.025,.02,glow('#8b35e8'),0,.94,.16,sp);
+  box(.38,.56,.34,mat('#111216'),0,1.20,0,sp);
+  box(.34,.52,.025,mat('#202127'),0,1.20,.18,sp);
+  cyl(.125,.045,mat('#34363b'),0,1.10,.205,sp,24);
+  cyl(.083,.025,mat('#9da1a7'),0,1.10,.232,sp,24);
+  cyl(.055,.032,mat('#202127'),0,1.10,.249,sp,20);
+  cyl(.052,.035,mat('#9da1a7'),0,1.39,.205,sp,20);
+  cyl(.025,.025,mat('#202127'),0,1.39,.226,sp,16);
+  box(.11,.025,.025,mat('#5a5d63'),0,.91,.205,sp);
+  box(.12,.018,.02,glow('#8b35e8'),0,.88,.205,sp);
  }
  // Keyboard and controller.
  box(1.3,.07,.28,blackSoft,0,.94,.34,desk);
  for(let i=0;i<24;i++)box(.035,.018,.22,i%3?mat('#e6e1d9'):black,-.56+i*.048,.985,.34,desk);
  for(let i=0;i<10;i++){cyl(.026,.045,glow(i%2?'#8b35e8':'#e6a8ca'),-.48+i*.105,1.0,-.12,desk,8)}
- // Two rear speaker stands with sideways Focal Trio6-inspired monitors.
+ // Focal Trio6-style 3-way monitors, deliberately horizontal on independent stands.
  const focalGroups=[],focalStands=[];
  for(const x of [-2.05,2.05]){
   const stand=new THREE.Group();scene.add(stand);focalStands.push(stand);
-  cyl(.18,.08,black,0,.05,0,stand,12);
-  cyl(.055,1.15,black,0,.64,0,stand,10);
-  box(.48,.07,.42,black,0,1.25,0,stand);
+  cyl(.22,.07,black,0,.045,0,stand,20);
+  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;const arm=box(.34,.045,.055,black,Math.cos(a)*.12,.10,Math.sin(a)*.12,stand);arm.rotation.y=-a}
+  cyl(.065,1.10,black,0,.66,0,stand,16);
+  box(.62,.07,.48,black,0,1.22,0,stand);
   const focal=group(x,0,-1.45,Math.PI/2,'speakers');focalGroups.push(focal);
-  box(.58,.78,.42,blackSoft,0,1.72,0,focal);
-  box(.54,.74,.025,mat('#17171c'),0,1.72,.22,focal);
-  // Three visible drivers, in a sideways orientation.
-  for(const [y,r] of [[1.48,.12],[1.72,.075],[1.96,.18]]){
-   cyl(r,.035,mat('#4a4b51'),0,y,.255,focal,16);
-   cyl(r*.55,.02,mat('#202127'),0,y,.28,focal,16);
+  box(.98,.54,.58,mat('#101115'),0,1.72,0,focal);
+  box(.93,.49,.025,mat('#202127'),0,1.72,.30,focal);
+  for(const [px,r] of [[-.31,.145],[.02,.105],[.34,.19]]){
+   cyl(r,.045,mat('#555960'),px,1.72,.335,focal,28);
+   cyl(r*.78,.025,mat('#24262b'),px,1.72,.365,focal,24);
+   cyl(r*.38,.018,mat('#858a91'),px,1.72,.382,focal,20);
   }
-  box(.12,.8,.03,mat('#5a3024'),-.31,1.72,.02,focal);
+  box(.13,.035,.025,mat('#777b82'),-.39,1.98,.32,focal);
+  box(.13,.035,.025,glow('#8b35e8'),.39,1.98,.32,focal);
+  box(.12,.44,.025,mat('#5a3024'),-.53,1.72,.08,focal);
  }
- // Listening chair.
+ // Ergonomic adjustable task chair with five-star caster base, gas lift, arms and contoured back.
  const chair=group(0,0,.25,Math.PI,'computer');
- cyl(.34,.12,black,0,.48,0,chair,16);
- for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const leg=box(.06,.42,.06,black,Math.cos(a)*.23,.22,Math.sin(a)*.23,chair);leg.rotation.z=Math.cos(a)*.35}
- box(.66,.72,.18,blackSoft,0,1.02,-.25,chair);
- box(.56,.5,.12,sofaMat,0,1.08,-.34,chair);
- box(.64,.16,.52,blackSoft,0,.83,-.02,chair);
-
+ cyl(.34,.075,black,0,.12,0,chair,24);
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const arm=box(.34,.055,.075,black,Math.cos(a)*.19,.10,Math.sin(a)*.19,chair);arm.rotation.y=-a;cyl(.055,.045,black,Math.cos(a)*.38,.055,Math.sin(a)*.38,chair,12)}
+ cyl(.075,.52,mat('#555961'),0,.39,0,chair,20);
+ cyl(.12,.08,black,0,.64,0,chair,20);
+ const seat=sphere(.40,mat('#25262b'),0,.72,.04,chair);seat.scale.set(1.25,.34,1.05);
+ const seatPad=sphere(.34,mat('#35363d'),0,.76,.02,chair);seatPad.scale.set(1.20,.20,1.0);
+ for(const x of [-.40,.40]){
+  box(.065,.34,.075,black,x,.88,-.02,chair);
+  box(.09,.07,.34,black,x,.99,.02,chair);
+  const pad=sphere(.10,mat('#303139'),x,1.03,.02,chair);pad.scale.set(1.6,.35,1.7);
+ }
+ const back=sphere(.39,mat('#202127'),0,1.25,-.28,chair);back.scale.set(1.12,1.30,.30);
+ const lumbar=sphere(.29,mat('#363840'),0,1.18,-.20,chair);lumbar.scale.set(1.0,.48,.25);
+ box(.42,.07,.09,blackSoft,0,1.72,-.28,chair);
+ for(const x of [-.16,.16])cyl(.035,.12,black,x,1.78,-.28,chair,12);
+ 
  // Lounge area along the left wall, with sofa and tree-log coffee table.
  const sofa=group(-2.45,0,1.0,Math.PI/2);sofa.userData.layoutName='Sofa';
  box(2.05,.34,.82,sofaMat,0,.42,0,sofa);
