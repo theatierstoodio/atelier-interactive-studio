@@ -21,8 +21,10 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
       - name: Build app
         run: npm run build
       - name: Start preview
