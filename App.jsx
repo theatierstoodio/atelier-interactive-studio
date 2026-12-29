@@ -103,7 +103,7 @@ function StudioScene({onSelect,roomState}){
     text(790,210,'THE VISION',10,'#f4c27b');g.add.circle(790,220,22,0xd18c52,.5);
     const visionZone=g.add.zone(790,220,175,115).setInteractive({useHandCursor:true});visionZone.on('pointerdown',()=>onSelect('vision'));
     // Room light and mood overlay
-    rect(600,350,1200,700,0x172b43).setAlpha(roomState==='AFTER HOURS'?.28:.12).setDepth(8);
+    rect(600,350,1200,700,0x172b43).setAlpha(roomState==='AFTER HOURS' ? .28 : .12).setDepth(8);
     if(roomState==='AFTER HOURS')rect(600,350,1200,700,0x050b18).setAlpha(.28).setDepth(9);
     // Hotspots, clear labels and subtle floating markers
     const hotspot=(id,x,y,label)=>{const t=text(x,y,label,11,'#a9eaff');t.setDepth(12);const marker=g.add.circle(x,y-20,4,0x69d9ff).setDepth(12);marker.setStrokeStyle(2,0xd8f6ff);const zone=g.add.zone(x,y,190,70).setInteractive({useHandCursor:true}).setDepth(13);zone.on('pointerover',()=>{t.setColor('#ffe0a6');marker.setScale(1.7)});zone.on('pointerout',()=>{t.setColor('#a9eaff');marker.setScale(1)});zone.on('pointerdown',()=>onSelect(id))};
