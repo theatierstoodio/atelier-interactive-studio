@@ -290,11 +290,18 @@ export function startRoom(root,hint,onSelect,stateRef){
  cyl(.16,.22,walnut,0,.11,0,plant,10);
  for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant);leaf.rotation.z=Math.cos(i)*.3}
  // Additional calibrated pieces that were previously recorded but never built.
- const sofa2=group(-.95,0,3.25,0);sofa2.userData.layoutName='Second lounge sofa';
- box(1.75,.34,.78,sofaMat,0,.42,0,sofa2);
- box(1.75,.62,.18,sofaMat,0,.83,-.30,sofa2);
- for(const x of [-.80,.80])box(.16,.55,.78,sofaMat,x,.68,0,sofa2);
- for(const x of [-.48,0,.48])box(.52,.12,.55,mat('#66656c'),x,.65,.02,sofa2);
+ const sofa2=group(-3.45,0,3.15,Math.PI/2);sofa2.userData.layoutName='Second lounge sofa';
+ // Distinct two-seat sofa silhouette: plinth, upholstered seat, two cushions, back and rounded arms.
+ box(1.82,.20,.78,blackSoft,0,.25,0,sofa2);
+ box(1.78,.30,.72,sofaMat,0,.48,.02,sofa2);
+ box(1.78,.60,.20,sofaMat,0,.82,-.29,sofa2);
+ for(const x of [-.79,.79]){
+  const arm=box(.22,.48,.78,sofaMat,x,.64,.02,sofa2);arm.rotation.z=x<0?-.035:.035;
+ }
+ for(const x of [-.43,.43]){
+  const cushion=box(.78,.12,.57,mat('#66636a'),x,.67,.06,sofa2);
+  box(.70,.025,.50,mat('#706d74'),x,.74,.06,sofa2);
+ }
  const synth=group(-1.45,0,-.77,Math.PI*1.5,'computer');synth.userData.layoutName='Analog synthesizer';
  box(1.15,.16,.55,blackSoft,0,.88,0,synth);
  for(let i=0;i<18;i++)box(.045,.025,.32,i%3?mat('#ddd8ce'):black,-.48+i*.056,.975,.02,synth);
@@ -303,13 +310,19 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.62,1.42,.58,blackSoft,0,.72,0,rack);
  for(let i=0;i<5;i++){box(.53,.19,.035,black,0,.22+i*.24,.31,rack);for(let j=0;j<4;j++)cyl(.018,.018,[purple,green,warm][j%3],-.18+j*.12,.22+i*.24,.34,rack,8)}
  const guitar=group(3.66,0,-2.66,0);guitar.userData.layoutName='Electric guitar';
- const body=sphere(.27,walnutLight,0,.55,0,guitar);body.scale.set(.78,1.15,.28);
- box(.10,.82,.09,woodDark,0,1.18,0,guitar);box(.18,.20,.11,black,0,1.60,0,guitar);
- for(let i=0;i<4;i++)box(.008,.94,.008,mat('#c9c4bb'),-.03+i*.02,1.15,.055,guitar);
- const plant2=group(4.57,0,1.23,0);plant2.userData.layoutName='Studio plant';
- cyl(.16,.22,walnut,0,.11,0,plant2,10);for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant2);leaf.rotation.z=Math.cos(i)*.3}
- const plant3=group(4.39,0,4.62,0);plant3.userData.layoutName='Studio plant';
- cyl(.16,.22,walnut,0,.11,0,plant3,10);for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant3);leaf.rotation.z=Math.cos(i)*.3}
+ const body=sphere(.30,mat('#8b4b2d'),0,.48,0,guitar);body.scale.set(.82,1.12,.34);
+ const upper=sphere(.20,mat('#9e5a36'),-.13,.68,0,guitar);upper.scale.set(.8,.9,.34);
+ const pickguard=sphere(.14,blackSoft,.02,.53,.105,guitar);pickguard.scale.set(.7,.82,.12);
+ box(.105,.95,.075,woodDark,0,1.18,0,guitar);
+ box(.16,.22,.10,black,0,1.68,0,guitar);
+ box(.09,.18,.08,walnutLight,0,1.76,0,guitar);
+ for(let i=0;i<6;i++){box(.006,1.23,.006,mat('#d6d1c8'),-.035+i*.014,1.13,.145,guitar);box(.11,.012,.09,mat('#c4b8a5'),0,.83+i*.12,.10,guitar)}
+ const makePlant=(x,z)=>{const p=group(x,0,z,0);p.userData.layoutName='Studio plant';
+  cyl(.20,.25,walnutLight,0,.13,0,p,12);cyl(.16,.045,woodDark,0,.27,0,p,12);
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;const leaf=sphere(.13,mat('#3f7548'),Math.cos(a)*.13,.48+(i%2)*.07,Math.sin(a)*.13,p);leaf.scale.set(.55,1.8,.7);leaf.rotation.z=Math.cos(a)*.65;leaf.rotation.x=Math.sin(a)*.45}
+  const crown=sphere(.12,mat('#4b8952'),0,.62,0,p);crown.scale.set(.8,1.5,.8);return p};
+ const plant2=makePlant(4.57,1.23);
+ const plant3=makePlant(4.39,4.62);
  // Apply the user's latest in-chat calibration to the corresponding 3D objects.
  const importedLayout={
   desk:{x:0.12276972122569543,z:-1.996437110330647,rotation:0},
