@@ -265,6 +265,9 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.95,.72,.5,blackSoft,0,.4,0,terr);
  box(.88,.62,.44,mat('#28332a'),0,.42,.02,terr);
  box(.84,.04,.4,mat('#584631'),0,.12,.02,terr);
+ box(.9,.64,.018,glass,0,.42,.255,terr);
+ box(.018,.64,.48,glass,-.47,.42,0,terr);box(.018,.64,.48,glass,.47,.42,0,terr);
+ box(.92,.018,.48,glass,0,.755,0,terr);
  for(let i=0;i<5;i++){const plant=box(.035,.32+(i%2)*.12,.035,mat('#4c7549'),-.3+i*.15,.35,.08,terr);plant.rotation.z=(i-2)*.15}
  const gecko=new THREE.Group();gecko.position.set(.08,.42,.13);terr.add(gecko);const geckoMat=glow('#75d94c');const geckoBody=sphere(.105,geckoMat,0,0,0,gecko);geckoBody.scale.set(1.45,.62,.72);sphere(.065,glow('#83e65c'),.14,.015,0,gecko);const tail=add(new THREE.TorusGeometry(.105,.018,5,12,Math.PI*1.25),geckoMat,-.16,-.015,0,gecko);tail.rotation.z=Math.PI*.55;for(const [x,z] of [[-.04,-.075],[-.04,.075],[.10,-.075],[.10,.075]]){const leg=box(.12,.025,.035,geckoMat,x,-.045,z,gecko);leg.rotation.y=z<0?-.3:.3;}
  tag(terr,'gecko');
