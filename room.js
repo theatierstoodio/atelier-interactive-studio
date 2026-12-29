@@ -81,7 +81,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  point(0,2.8,-2.8,'#ff168c',2.8);point(-3.5,2.2,1,'#00dfff',2.0);point(3.6,2.2,1,'#9b28ff',2.0);
  const hemi=new THREE.HemisphereLight('#7060c8','#07040e',.72);scene.add(hemi);const key=new THREE.DirectionalLight('#ff9acb',.85);key.position.set(-3,6,3);scene.add(key);
  // Secondary writing table with laptop and a visibly connected hanging charger.
- const sideTable=group(-4.05,0,-1.45,Math.PI/2);
+ const sideTable=group(-1.85,0,.85,Math.PI/2);
  box(1.35,.13,.72,mat('#35172f'),0,.78,0,sideTable);
  for(const x of [-.52,.52])for(const z of [-.25,.25])box(.07,.76,.07,navy,x,.38,z,sideTable);
  box(.62,.045,.42,mat('#111426'),-.08,.88,-.02,sideTable);
@@ -97,15 +97,14 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.18,.12,.18,mat('#d44b9d'),0,1.85,0,lamp);
  const shade=add(new THREE.CylinderGeometry(.24,.42,.55,8,1,true),glow('#ffb0dc'),0,2.18,0,lamp);shade.rotation.z=Math.PI;
  point(-4.15,2.0,.15,'#ff4bb2',1.2);
- // Large central statement rug, stepped pixel border and geometric diamond motif.
- box(4.5,.04,3.35,mat('#100b24'),0,.045,.25);
- box(4.25,.025,3.1,mat('#b52b79'),0,.07,.25);
- box(4.0,.02,2.85,mat('#142a62'),0,.09,.25);
- box(3.55,.018,2.4,mat('#24113f'),0,.105,.25);
- for(let i=0;i<13;i++){const x=-1.8+i*.3;box(.13,.018,.13,i%2?cyan:pink,x,.12,.25);box(.13,.018,.13,i%2?pink:purple,x,.12,-.95)}
- for(let i=0;i<7;i++){const z=-.65+i*.3;box(.13,.018,.13,cyan,-1.8,.12,z);box(.13,.018,.13,pink,1.8,.12,z)}
+ // Oversized centered rug: pixelated directly from the user's earlier Atelier rug reference.
+ const rugTexture=new THREE.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAUCAIAAABEXSnwAAADVklEQVR42p1WTW/bRhAdUfxYaSV50Yok4vRgIwYSgwUKJOjBhwQ994/31EMPhHPwIQEKAxR12EReisqKVA9PHqxJym1KEMRKM7v7+Oa9WY5enSVElClFRLnWyWROj9dqu+FxMpnzz0ypqbz+xaM/NrflrnHTOIFOX4Uxa2tPRf1nF5o/s9lfLU3ldUy3q+2/IOhcqZRrrU9FR8xQYYznCyJ6//b1x/yOiMpdMzgnjsaIYoCrn4xoYUwqJZ5udJBaIvJc4O2+/v3mZ6B5k11hxTgat/u63deD5ANHuWvafR1HY9yYVRiDZctdA0zvfjrrwAW10Emm1K8vb54wlEqZa83851ovg8DzBdDgFV1iTo07tMXRmKMfXv1odvs///5yiq0joGUQcBiK68sCiEEG0pZBgOeRbV90KuVuCc46hXNBT+X1sWRYcW2tm50/6g7MIyHXul94tsxqu1ltN+Wu4SkuGi5cZ/pqu2E0RORlSqVSMhTXkCwCxpcpBeZSKTOlOHlt7dpajq6t9XzB8nJLCVWcsvZy9pvPfCAAMTGOwarxi3bUxmqNI4Vd40i5lsQzU8pV6kAfOr9Kzym9vyv4Jd5kV/Bap3xra90WwmNXgm5+x1MuVS4mrtdRQ4tofn9XlLsm1/r8KgUaLrZb9WQyx93vda4+MqUAsY8MdeSDAX9W5pYTxioQtX4ojEkmUSLEyxcvwI2xdhaGRPS5qjj7YjaVvlc1h4vZdDQKJqND1bZEVNZ1WdeXiwVnzsLw0DRV2yZCAIf0PSKSvodxIkRZ14gSURDGRFR9++RBK6wY5gb/dExRGFMYE0dj2A3S5pJ1SPV8kUzmj2Iac6hTuOGjw5WC24f6E1wxdto/2hJswYuwVly7cUNi87KYngD631ffMvAd78onAQPyfAF8LqapvPa/a2Ps4dJ2qqH3LcmqB4udwxigK3M7/kHI/w6oattD01wuFmVdu2gKY+AAyJmIEiFwIxP6NdamUsIBZv+trGt3NQj8+wBBZLMwxE7YZvCE6ms2EWIWhoUxl4sFsB6a42ECTKNR8Onhq5cp1e8rz3xbddyXaz2IJtfaRbMMArae61w3B/7wiWjwW2dQuS4Zp3o/LAZ/ubaFpDKl8q2lRxtyv0A+Ef0DgKhm/CGx5WMAAAAASUVORK5CYII=');
+ rugTexture.magFilter=THREE.NearestFilter;rugTexture.minFilter=THREE.NearestFilter;rugTexture.generateMipmaps=false;rugTexture.colorSpace=THREE.SRGBColorSpace;
+ const rugMat=new THREE.MeshStandardMaterial({map:rugTexture,roughness:1,metalness:0});
+ box(8.15,.045,5.85,mat('#100b24'),0,.045,0);
+ const rug=add(new THREE.PlaneGeometry(8.0,5.7),rugMat,0,.075,0);rug.rotation.x=-Math.PI/2;
  // Compact TV console, large television and simple game console/controller.
- const media=group(3.95,0,-2.75,-Math.PI/2,'tv');
+ const media=group(4.82,0,-1.85,-Math.PI/2,'tv');
  box(2.35,.22,.55,mat('#21142d'),0,.52,0,media);box(2.25,.07,.5,mat('#7d3b79'),0,.65,0,media);
  for(const x of [-.85,.85])box(.09,.5,.09,navy,x,.25,0,media);
  box(2.45,1.45,.12,mat('#171124'),0,1.82,-.4,media);box(2.32,1.32,.025,glow('#101b3c'),0,1.82,-.32,media);
@@ -122,14 +121,17 @@ export function startRoom(root,hint,onSelect,stateRef){
  const turntable=group(3.25,0,.75,0);
  box(1.05,.14,.82,mat('#21172d'),0,.85,0,turntable);cyl(.31,.045,mat('#151522'),0,.95,0,turntable,16);cyl(.24,.018,mat('#3d315a'),0,.98,0,turntable,16);cyl(.035,.04,pink,0,1.0,0,turntable,8);
  box(.06,.3,.06,mat('#d6b7d8'),.42,1.08,-.24,turntable);
- // Recording booth entrance relocated beside the window on the clear front wall.
+ // Keep the booth door exactly where it is; remove the floating blue panel in front of it.
  const booth=group(3.55,0,3.82,0,'door');
  box(1.18,2.35,.13,mat('#20132d'),0,1.18,0,booth);box(1.02,2.18,.04,mat('#392047'),0,1.18,-.08,booth);
  box(.035,.28,.035,lightmat,.42,1.15,-.14,booth);
- box(1.05,1.25,.12,mat('#2a1b3d'),0,2.05,-1.28,booth);
- box(.93,1.13,.035,glow('#14254d'),0,2.05,-1.2,booth);
- for(let i=0;i<6;i++)box(.025,.08,.025,i%2?pink:cyan,-.35+i*.14,1.62,-1.17,booth);
- point(3.2,2.0,3.25,'#00dfff',1.0);
+ // Slim blue-lit wall window immediately to the right of the door.
+ const sideWindow=group(4.48,0,3.86,0);
+ box(1.0,1.55,.1,mat('#21172d'),0,2.05,0,sideWindow);
+ box(.88,1.4,.035,glow('#14254d'),0,2.05,.07,sideWindow);
+ for(let i=0;i<5;i++)box(.025,1.28,.025,i%2?pink:cyan,-.34+i*.17,2.05,.1,sideWindow);
+ box(1.08,.06,.12,cyan,0,1.25,.08,sideWindow);box(1.08,.06,.12,pink,0,2.85,.08,sideWindow);
+ point(4.45,2.0,3.25,'#00dfff',1.0);
  // Refined nearfield speaker pair and smaller satellite speakers above.
  const near=group(0,0,-2.62,0,'speakers');
  for(const x of [-1.55,1.55]){
