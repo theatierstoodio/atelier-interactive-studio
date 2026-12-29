@@ -230,11 +230,12 @@ export function startRoom(root,hint,onSelect,stateRef){
   box(.72,1.52,.48,walnut,0,.78,0,vinyl);box(.78,.09,.54,walnutLight,0,1.55,0,vinyl);box(.78,.08,.54,walnutLight,0,.08,0,vinyl);
   for(const y of [.43,.85,1.25])box(.72,.035,.49,woodDark,0,y,0,vinyl);
   for(let i=0;i<15;i++){const x=-.31+i*.044;box(.032,.34,.34,[mat('#342a4b'),mat('#743b5a'),mat('#344e58'),mat('#a18b68')][i%4],x,.64,.02,vinyl)}
-  const deck=group(0,1.62,0,0,'posters');deck.userData.layoutName='Turntable';
+  // Turntable and lamp are children of the cabinet, so they cannot drift away from it.
+  const deck=new THREE.Group();deck.position.set(0,1.62,0);vinyl.add(deck);
   box(.62,.08,.42,blackSoft,0,0,0,deck);cyl(.15,.018,mat('#2d2d33'),-.05,.055,0,deck,20);cyl(.12,.012,black,0,.07,0,deck,20);cyl(.018,.02,glow('#d6b37a'),0,.085,0,deck,10);
   const arm=box(.018,.16,.018,mat('#c4b8a5'),.2,.11,-.08,deck);arm.rotation.z=-.25;
   tag(vinyl,'posters');
-  const lava=group(.56,.05,0,0,'posters');lava.userData.layoutName='Purple lava lamp';
+  const lava=new THREE.Group();lava.position.set(.56,.05,0);vinyl.add(lava);lava.userData.layoutName='Purple lava lamp';
   cyl(.14,.08,blackSoft,0,.05,0,lava,12);cyl(.095,.58,glow('#4e257f'),0,.38,0,lava,12);cyl(.11,.06,blackSoft,0,.72,0,lava,12);sphere(.07,glow('#a64cf0'),0,.34,0,lava);
   // Wall-mounted walnut personal bookshelf near entrance.
  const cv=group(2.65,0,3.75,Math.PI,'cv');
