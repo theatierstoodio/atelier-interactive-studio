@@ -349,8 +349,8 @@ button:focus-visible{outline:2px solid #8bd9e8;outline-offset:3px}
 .reference-art{position:absolute;inset:0;overflow:hidden;background:#050d15}
 .reference-art img{width:100%;height:100%;display:block;object-fit:fill;image-rendering:pixelated;transition:transform .18s ease;user-select:none}
 .reference-hotspots{position:absolute;inset:0;z-index:5}
-.reference-menu{position:absolute;left:2.1%;top:10.4%;width:12.4%;display:flex;flex-direction:column;gap:1.05%}
-.reference-menu button{height:4.7%;min-height:0;border:0;border-radius:0;background:transparent;color:transparent;padding:0;text-align:left;font-size:clamp(7px,.92vw,15px);cursor:pointer}
+.reference-menu{position:absolute;left:2.1%;top:10.4%;width:12.4%;height:34%;display:flex;flex-direction:column;gap:0}
+.reference-menu button{flex:1;height:auto;min-height:0;border:0;border-radius:0;background:transparent;color:transparent;padding:0;text-align:left;font-size:clamp(7px,.92vw,15px);cursor:pointer}
 .reference-menu button.active{background:transparent}
 .reference-menu button:hover{outline:1px solid #6bdcff66;background:#20b8ee18}
 .ref-dpad,.ref-button{position:absolute;border:0;background:transparent;color:transparent;padding:0;cursor:pointer}
