@@ -298,7 +298,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   hemi.intensity=after?.72:1.05;
   ray.setFromCamera(new THREE.Vector2(0,0),camera);
   const hits=ray.intersectObjects(interactive,true);
-  target=hits[0]?.object?.userData.panel||null;
+  let hit=hits[0]?.object;while(hit&&!hit.userData.panel)hit=hit.parent;target=hit?.userData.panel||null;
   hint.textContent=target?'A  /  '+({calendar:'BOOK A SESSION',tv:'ARTIST VIDEOS',computer:'ATELIER WORKSTATION',speakers:'STUDIO MONITORS',posters:'PORTFOLIO / RELEASES',door:'STUDIO LOCATION',book:'PRODUCTION GUIDES',cv:'ABOUT / CV',arcade:'ARCADE GAME',gecko:'TERRARIUM',mic:'RECORDING BOOTH'}[target]||'INTERACT'):'';
   renderer.render(scene,camera);
  };
