@@ -1,6 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
-import Phaser from 'phaser';
-const panels={calendar:['STUDIO CALENDAR','Choose a preferred date and send a session request. Atelier confirms availability personally.'],computer:['ATELIER SERVICES','Recording, production, mixing, mastering and visual content. Explore the studio services and release packages.'],speakers:['MUSIC / BEATS','Listen to Atelier productions, browse available beats and explore released projects.'],posters:['SELECTED WORK','A collection of artist projects, releases, visual campaigns and work made inside Atelier.'],door:['FIND ATELIER','Studio location, directions and direct contact details for enquiries and collaborations.'],vision:['THE VISION','A cinematic look at what can happen when an idea leaves the room.']};
+import React,{useEffect,useRef,useState} from 'react';
+import * as THREE from 'three';
+
+const panels={
+ calendar:['STUDIO CALENDAR','Choose a date and request a session. Live availability and studio approval will be connected in the booking-system phase.'],
+ tv:['ARTIST SCREEN','Your room screen will be able to play an optional YouTube video or an embeddable Instagram post or Reel.'],
+ computer:['ATELIER SERVICES','Recording, production, mixing, mastering and visual content.'],
+ speakers:['MUSIC / BEATS','Browse Atelier productions, available beats and released projects.'],
+ posters:['YOUR WORK','Your portfolio, releases and selected artwork can live on these walls.'],
+ door:['FIND ATELIER','Studio location, directions and direct contact details.'],
+ customize:['ROOM CUSTOMIZATION','Choose your room lighting and screen content. Your personal room settings will be saved to your profile when accounts are connected.']
+};
 
 function BookingCalendar(){
  const today=new Date();today.setHours(0,0,0,0);
@@ -8,148 +17,104 @@ function BookingCalendar(){
  const [date,setDate]=useState(''),[name,setName]=useState(''),[email,setEmail]=useState(''),[service,setService]=useState('Recording session'),[time,setTime]=useState('Flexible'),[notes,setNotes]=useState(''),[prepared,setPrepared]=useState(false);
  const y=month.getFullYear(),m=month.getMonth(),count=new Date(y,m+1,0).getDate(),offset=new Date(y,m,1).getDay();
  const key=d=>y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
- const monthLabel=month.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
- const goMonth=delta=>setMonth(new Date(y,m+delta,1));
- const times=['Morning','Afternoon','Evening','Flexible'];
- return <div className="booking">
-  <div className="booking-heading"><p className="eyebrow">ATELIER // BOOKING TERMINAL</p><h2>RESERVE A SESSION</h2><p>Choose a preferred date and send a request to the studio.</p></div>
-  <div className="calendar-shell">
-   <div className="calendar-top"><div><span className="calendar-kicker">SELECT DATE</span><h3>{monthLabel}</h3></div><div className="month-nav"><button type="button" aria-label="Previous month" disabled={y===today.getFullYear()&&m===today.getMonth()} onClick={()=>goMonth(-1)}>‹</button><button type="button" aria-label="Next month" onClick={()=>goMonth(1)}>›</button></div></div>
-   <div className="calendar-grid">{['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=><span className="weekday" key={d}>{d}</span>)}{Array.from({length:offset},(_,i)=><span className="calendar-empty" key={'e'+i}/>)}{Array.from({length:count},(_,i)=>{const d=i+1,v=key(d),dayDate=new Date(y,m,d),past=dayDate<today,isToday=dayDate.getTime()===today.getTime();return <button type="button" key={v} disabled={past} aria-label={dayDate.toDateString()} aria-pressed={date===v} className={'calendar-day'+(date===v?' chosen':'')+(isToday?' today':'')} onClick={()=>{setDate(v);setPrepared(false)}}><span>{d}</span>{!past&&<i/>}</button>})}</div>
-   <div className="calendar-legend"><span><i className="legend-dot requestable"/>Request a date</span><span><i className="legend-dot selected-dot"/>Selected</span></div>
-   <p className="calendar-note"><b>Availability is confirmed by Atelier.</b> The calendar currently accepts preferred dates only; it does not yet read a live studio schedule.</p>
-  </div>
-  <form className="booking-form" onSubmit={e=>{e.preventDefault();setPrepared(true)}}>
-   <div className="selected-date"><span>YOUR PREFERRED DATE</span><strong>{date?new Date(date+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Select a date on the calendar'}</strong></div>
-   <div className="time-picker"><span className="field-title">PREFERRED TIME WINDOW</span><div className="time-options">{times.map(t=><button type="button" key={t} className={time===t?'time-option active':'time-option'} onClick={()=>{setTime(t);setPrepared(false)}}>{t}</button>)}</div><small>These are preferences, not confirmed appointment slots.</small></div>
-   <label>Your name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Name"/></label><label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@email.com"/></label>
-   <label>Session type<select value={service} onChange={e=>setService(e.target.value)}><option>Recording session</option><option>Music production</option><option>Mixing & mastering</option><option>Content / visual session</option><option>Other / discuss</option></select></label>
-   <label>Project details <span className="optional">(optional)</span><textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="What are we working on? Any details that help us prepare..."/></label>
-   <button className="action booking-submit" type="submit" disabled={!date}>SUBMIT BOOKING REQUEST <span>↗</span></button>
-   {prepared&&<div className="request-message"><b>REQUEST PREPARED</b><br/>Your preferred date: {date}. Time: {time}. Service: {service}. This prototype does not send or store requests yet. A booking backend and studio notification need to be connected before launch.</div>}
-  </form>
+ return <div className="booking"><div className="booking-heading"><p className="eyebrow">ATELIER // BOOKING TERMINAL</p><h2>RESERVE A SESSION</h2><p>Choose your preferred date and session details.</p></div>
+ <div className="calendar-shell"><div className="calendar-top"><div><span className="calendar-kicker">SELECT DATE</span><h3>{month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h3></div><div className="month-nav"><button type="button" disabled={y===today.getFullYear()&&m===today.getMonth()} onClick={()=>setMonth(new Date(y,m-1,1))}>‹</button><button type="button" onClick={()=>setMonth(new Date(y,m+1,1))}>›</button></div></div>
+ <div className="calendar-grid">{['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=><span className="weekday" key={d}>{d}</span>)}{Array.from({length:offset},(_,i)=><span className="calendar-empty" key={'e'+i}/>)}{Array.from({length:count},(_,i)=>{const d=i+1,v=key(d),dt=new Date(y,m,d),past=dt<today;return <button type="button" key={v} disabled={past} className={'calendar-day'+(date===v?' chosen':'')} onClick={()=>{setDate(v);setPrepared(false)}}>{d}</button>})}</div>
+ <p className="calendar-note"><b>Booking prototype:</b> dates are selectable, but live availability, slot locking and request delivery are not connected yet. We will not present unverified dates as confirmed availability.</p></div>
+ <form className="booking-form" onSubmit={e=>{e.preventDefault();setPrepared(true)}}><div className="selected-date"><span>PREFERRED DATE</span><strong>{date||'Select a date above'}</strong></div>
+ <div className="time-picker"><span className="field-title">PREFERRED TIME</span><div className="time-options">{['Morning','Afternoon','Evening','Flexible'].map(t=><button type="button" key={t} className={time===t?'time-option active':'time-option'} onClick={()=>setTime(t)}>{t}</button>)}</div></div>
+ <label>Your name<input required value={name} onChange={e=>setName(e.target.value)} placeholder="Name"/></label><label>Email address<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@email.com"/></label>
+ <label>Session type<select value={service} onChange={e=>setService(e.target.value)}><option>Recording session</option><option>Music production</option><option>Mixing & mastering</option><option>Content / visual session</option><option>Other / discuss</option></select></label>
+ <label>Project details (optional)<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Tell us what you're working on..."/></label>
+ <button className="action booking-submit" type="submit" disabled={!date}>PREVIEW BOOKING REQUEST ↗</button>
+ {prepared&&<div className="request-message"><b>LOCAL PREVIEW ONLY</b><br/>Your request details are ready, but this prototype does not send or store bookings. Database, real availability, admin approval and notifications still need implementation.</div>}</form></div>
+}
+
+function StudioWorld({onSelect,roomState}){
+ const host=useRef(null),controls=useRef({}),selectRef=useRef(onSelect);
+ useEffect(()=>{selectRef.current=onSelect},[onSelect]);
+ useEffect(()=>{
+  if(!host.current)return;
+  const root=host.current,scene=new THREE.Scene();scene.background=new THREE.Color('#07121c');scene.fog=new THREE.Fog('#07121c',10,27);
+  const camera=new THREE.PerspectiveCamera(68,1,.1,80);camera.position.set(0,1.68,6.2);camera.rotation.order='YXZ';
+  const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false});renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
+  const world=new THREE.Group();scene.add(world);
+  const mats={wall:new THREE.MeshStandardMaterial({color:'#17232d',roughness:1}),wall2:new THREE.MeshStandardMaterial({color:'#202d38',roughness:1}),floor:new THREE.MeshStandardMaterial({color:'#303a42',roughness:.92}),dark:new THREE.MeshStandardMaterial({color:'#090f17',roughness:.7}),wood:new THREE.MeshStandardMaterial({color:'#49352c',roughness:.8}),metal:new THREE.MeshStandardMaterial({color:'#273542',metalness:.55,roughness:.48}),cyan:new THREE.MeshStandardMaterial({color:'#24bce9',emissive:'#0799ce',emissiveIntensity:2.2}),warm:new THREE.MeshStandardMaterial({color:'#f4bd69',emissive:'#d98d32',emissiveIntensity:1.4}),screen:new THREE.MeshStandardMaterial({color:'#071e30',emissive:'#0878a8',emissiveIntensity:.75}),fabric:new THREE.MeshStandardMaterial({color:'#253746',roughness:1})};
+  const add=(geo,mat,x,y,z,parent=world)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);parent.add(o);return o};
+  const cube=(x,y,z,w,h,d,mat,parent=world)=>add(new THREE.BoxGeometry(w,h,d),mat,x,y,z,parent);
+  const point=(x,y,z,color,intensity,distance)=>{const l=new THREE.PointLight(color,intensity,distance,2);l.position.set(x,y,z);scene.add(l);return l};
+  scene.add(new THREE.HemisphereLight('#a8d7eb','#111a24',1.25));const key=new THREE.DirectionalLight('#b8d7e8',1.1);key.position.set(-4,8,5);scene.add(key);
+  // One coherent cyan/blue room light. Warm yellow is reserved for the floor lamp.
+  point(0,3.55,-4,'#16b8ed',25,15);point(-5,2.7,-1,'#16b8ed',12,9);point(5,2.8,-1,'#16b8ed',13,9);
+  // Room shell: 14m x 10m, underground with no exterior windows.
+  cube(0,-.16,-1,14,.32,10,mats.floor);cube(0,4.05,-1,14,.22,10,mats.dark);
+  cube(0,2,-6,14,4,0.24,mats.wall);cube(-7,2,-1,.24,4,10,mats.wall2);cube(7,2,-1,.24,4,10,mats.wall);
+  // Concrete wall panels and ceiling beams
+  for(let x=-6.4;x<=6.4;x+=1.25){cube(x,2,-5.84,.045,3.65,.025,mats.metal);cube(x,3.88,-1,.12,.16,9.7,mats.dark)}
+  for(let z=-5.4;z<3.8;z+=1.5)cube(0,3.91,z,13.8,.12,.12,mats.metal);
+  // Cyan ceiling strips, all in the same ambient family
+  for(const x of [-5.2,0,5.2]){cube(x,3.78,-1,.08,.035,3.3,mats.cyan);point(x,3.5,-1,'#18b9ed',5,5)}
+  // Vocal booth at back, with dark glass and cyan spill
+  cube(0,1.65,-5.45,3.3,3.25,.12,mats.metal);cube(0,1.65,-5.36,2.95,2.9,.05,new THREE.MeshPhysicalMaterial({color:'#123246',transparent:true,opacity:.38,roughness:.18,metalness:.2}));
+  cube(0,3.34,-5.3,3.35,.08,.35,mats.dark);cube(0,1.9,-5.25,.08,2.65,.1,mats.metal);cube(-1.35,1.65,-5.22,.04,2.8,.08,mats.metal);cube(1.35,1.65,-5.22,.04,2.8,.08,mats.metal);
+  // Mic stand in booth
+  cube(0,.85,-4.95,.045,1.5,.045,mats.metal);cube(0,1.58,-4.95,.035,.8,.035,mats.metal);cube(0,1.98,-4.95,.13,.18,.13,mats.dark);
+  // Calendar: deliberately prominent, lit and reachable on the left wall
+  const calGroup=new THREE.Group();calGroup.position.set(-6.82,2.15,-1.45);calGroup.rotation.y=Math.PI/2;world.add(calGroup);
+  cube(.0,0,0,1.42,1.62,.12,mats.dark,calGroup);cube(0,.62,.075,1.3,.24,.035,new THREE.MeshStandardMaterial({color:'#163c53',emissive:'#087eaa',emissiveIntensity:.9}),calGroup);
+  for(let r=0;r<5;r++)for(let c=0;c<7;c++)cube(-.52+c*.17,.24-r*.16,.11,.105,.095,.025,r===1&&c===3?mats.warm:mats.screen,calGroup);
+  cube(0,-.59,.1,.9,.07,.03,mats.cyan,calGroup);point(-6.25,2.6,-1.45,'#20bce9',8,4);
+  const calendarHit=cube(-6.69,2.15,-1.45,.42,1.55,.8,mats.screen);calendarHit.userData.panel='calendar';
+  // Lounge: couch, pillows, coffee table, rug and plant
+  cube(-4.65,.65,1.1,3.2,.65,1.15,mats.fabric);cube(-4.65,1.25,.58,3.2,1.1,.38,mats.fabric);for(const x of [-5.65,-4.65,-3.65])cube(x,1.22,.95,.8,.52,.25,mats.wall2);
+  cube(-4.65,.06,1.1,3.5,.12,1.45,mats.dark);cube(-4.5,.35,-.65,2.15,.12,1.15,mats.wood);cube(-4.5,.55,-.65,2.15,.12,1.15,mats.wood);
+  // Floor lamp, only warm light source in room
+  cube(-6.05,1.1,-.15,.07,2.2,.07,mats.metal);cube(-6.05,2.28,-.15,.72,.48,.65,mats.warm);point(-6.05,2.2,-.15,'#ffc56f',8,5);
+  // Vinyl shelf and framed art
+  cube(-5.95,1.2,-3.85,1.45,2.25,.5,mats.wood);for(let i=0;i<8;i++)cube(-6.55+i*.16,.75,-3.55,.09,.75,.12,i%2?mats.fabric:mats.metal);
+  const poster=cube(-4.3,2.55,-5.78,1.35,1.45,.08,mats.screen);poster.userData.panel='posters';
+  // Wall TV: user media screen target
+  cube(-2.2,2.45,-5.78,2.15,1.3,.16,mats.dark);const tv=cube(-2.2,2.45,-5.67,1.95,1.1,.035,mats.screen);tv.userData.panel='tv';point(-2.2,2.5,-5.2,'#17b9ee',2,3);
+  // Recording desk and monitors on right side
+  cube(3.9,.78,-3.4,5.6,.18,1.65,mats.wood);cube(3.9,.37,-3.4,5.35,.72,1.48,mats.dark);
+  for(const x of [1.65,6.15]){cube(x,1.85,-4.1,.85,1.15,.55,mats.dark);cube(x,1.85,-3.79,.65,.82,.035,mats.screen);cube(x,1.25,-3.45,.85,.85,.55,mats.metal);cube(x,1.25,-3.14,.42,.42,.08,mats.dark)}
+  cube(3.9,1.55,-4.05,2.2,1.25,.14,mats.dark);cube(3.9,1.55,-3.96,2.0,1.05,.03,mats.screen);
+  for(let i=0;i<8;i++)cube(2.4+i*.42,.92,-3.1,.3,.035,.48,mats.metal);
+  // Rack gear and wall-mounted acoustic treatment
+  for(let x of [-6.65,-5.9,5.8,6.55])for(let y of [1.15,2.25])cube(x,y,-4.9,.45,.82,.12,mats.fabric);
+  cube(6.5,1.45,-2.05,.72,2.5,.8,mats.dark);for(let i=0;i<5;i++){cube(6.5,.55+i*.42,-1.62,.52,.22,.025,mats.screen);for(let j=0;j<3;j++)cube(6.34+j*.15,.55+i*.42,-1.58,.045,.045,.025,mats.cyan)}
+  // Door and illuminated signage
+  cube(5.8,1.55,-5.78,1.25,3.05,.12,mats.dark);cube(5.8,3.3,-5.68,1.5,.2,.08,mats.cyan);point(5.8,3.15,-5.1,'#16b8ed',3,4);
+  // Plants and small environmental details
+  for(const [x,z] of [[-6.1,2.8],[-2.8,-4.9],[6.3,2.5]]){cube(x,.25,z,.55,.5,.55,mats.wood);for(let i=0;i<7;i++){const leaf=cube(x+(i%3-.9)*.22,.85+Math.floor(i/3)*.16,z+(i%2-.5)*.2,.12,.75,.12,new THREE.MeshStandardMaterial({color:'#345f50',roughness:1}));leaf.rotation.z=(i-3)*.16}}
+  // Interactive object hit volumes
+  const hit=(panel,x,y,z,w,h,d)=>{const o=cube(x,y,z,w,h,d,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));o.userData.panel=panel;return o};
+  hit('computer',3.9,1.5,-3.55,3.2,2,1.5);hit('speakers',1.65,1.8,-3.8,1.1,1.5,.8);hit('door',5.8,1.5,-5.4,1.5,3,1);hit('customize',-2.2,2.4,-5.4,2.2,1.5,.6);
+  // Low-resolution render for a deliberate 16-bit pixel look
+  const resize=()=>{const w=root.clientWidth||900,h=root.clientHeight||540;renderer.setSize(Math.max(320,Math.floor(w*.62)),Math.max(180,Math.floor(h*.62)),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';camera.aspect=w/h;camera.updateProjectionMatrix()};resize();const ro=new ResizeObserver(resize);ro.observe(root);
+  const ray=new THREE.Raycaster(),center=new THREE.Vector2(0,0),clock=new THREE.Clock();let yaw=0,pitch=0,drag=null,active=null,raf=0;
+  const keys=controls.current;const down=e=>{if(e.target.closest('.arcade-controls'))return;drag={x:e.clientX,y:e.clientY};root.setPointerCapture?.(e.pointerId)};const move=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag={x:e.clientX,y:e.clientY};yaw-=dx*.0035;pitch=Math.max(-.55,Math.min(.55,pitch-dy*.003));};const up=()=>drag=null;
+  root.addEventListener('pointerdown',down);root.addEventListener('pointermove',move);root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);
+  const keydown=e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){e.preventDefault();keys[k]=true}if(k==='enter'||k===' '){e.preventDefault();interact()}};const keyup=e=>{keys[e.key.toLowerCase()]=false};window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);
+  function interact(){ray.setFromCamera(center,camera);const found=ray.intersectObjects(world.children,true).find(v=>v.object.userData.panel);if(found)selectRef.current(found.object.userData.panel)}
+  const animate=()=>{raf=requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);camera.rotation.set(pitch,yaw,0,'YXZ');const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let f=0,s=0;if(keys.arrowup||keys.w)f++;if(keys.arrowdown||keys.s)f--;if(keys.arrowright||keys.d)s++;if(keys.arrowleft||keys.a)s--;const velocity=3.1*dt;camera.position.addScaledVector(forward,f*velocity);camera.position.addScaledVector(right,s*velocity);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-6.45,6.45);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-5.45,3.45);camera.position.y=1.68;ray.setFromCamera(center,camera);const hitObj=ray.intersectObjects(world.children,true).find(v=>v.object.userData.panel);if(active&&active!==hitObj?.object)active.material.emissiveIntensity=active.userData.oldGlow??0;active=hitObj?.object||null;if(active){if(active.userData.oldGlow===undefined)active.userData.oldGlow=active.material.emissiveIntensity||0;active.material.emissiveIntensity=.9}renderer.render(scene,camera)};animate();
+  return()=>{cancelAnimationFrame(raf);ro.disconnect();root.removeEventListener('pointerdown',down);root.removeEventListener('pointermove',move);root.removeEventListener('pointerup',up);root.removeEventListener('pointercancel',up);window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);renderer.dispose();root.innerHTML=''};
+ },[]);
+ const hold=(dir,on)=>{controls.current[dir]=on};
+ return <div className="world-shell"><div className="world-label"><span>ATELIER.EXE</span><span>ROOM 01 // {roomState}</span></div><div className="world-viewport" ref={host}><div className="crosshair"><i/><b/></div><div className="aim-hint">AIM AT AN OBJECT · PRESS A</div></div>
+ <div className="arcade-controls"><div className="dpad" aria-label="Movement controls"><button className="up" onPointerDown={()=>hold('arrowup',true)} onPointerUp={()=>hold('arrowup',false)} onPointerLeave={()=>hold('arrowup',false)} onPointerCancel={()=>hold('arrowup',false)}>▲</button><button className="left" onPointerDown={()=>hold('arrowleft',true)} onPointerUp={()=>hold('arrowleft',false)} onPointerLeave={()=>hold('arrowleft',false)} onPointerCancel={()=>hold('arrowleft',false)}>◀</button><span className="dpad-core"/><button className="right" onPointerDown={()=>hold('arrowright',true)} onPointerUp={()=>hold('arrowright',false)} onPointerLeave={()=>hold('arrowright',false)} onPointerCancel={()=>hold('arrowright',false)}>▶</button><button className="down" onPointerDown={()=>hold('arrowdown',true)} onPointerUp={()=>hold('arrowdown',false)} onPointerLeave={()=>hold('arrowdown',false)} onPointerCancel={()=>hold('arrowdown',false)}>▼</button></div><div className="ab-buttons"><button className="arcade-b" onClick={()=>onSelect(null)}>B</button><button className="arcade-a" onClick={interact}>A</button></div></div>
  </div>
 }
-
-
-function StudioScene({onSelect,roomState}){
- const host=useRef(null),game=useRef(null);
- useEffect(()=>{
-  if(!host.current||game.current)return;
-  class Room extends Phaser.Scene{
-   constructor(){super('room')}
-   create(){
-    const scene=this;
-    const tex=this.textures.createCanvas('atelier-room-art',600,360);
-    const c=tex.getContext();
-    const box=(x,y,w,h,fill,stroke=null)=>{c.fillStyle=fill;c.fillRect(x,y,w,h);if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1)}};
-    const line=(x1,y1,x2,y2,color='#000',width=1)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
-    const dot=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()};
-    const glow=(x,y,r,color)=>{const gr=c.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,color);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)};
-    const label=(x,y,s,color='#e8c99a',size=6)=>{c.fillStyle=color;c.font='bold '+size+'px monospace';c.textAlign='center';c.fillText(s,x,y)};
-    // Architectural shell and perspective
-    const wall=c.createLinearGradient(0,35,0,270);wall.addColorStop(0,'#1b2635');wall.addColorStop(.58,'#273142');wall.addColorStop(1,'#151e2a');box(0,0,600,360,'#0a111c');box(0,35,600,238,wall);
-    const floor=c.createLinearGradient(0,255,0,360);floor.addColorStop(0,'#26242a');floor.addColorStop(1,'#0c121c');box(0,255,600,105,floor);
-    // Ceiling, beams, pipes and practical amber light
-    box(0,0,600,42,'#0b121d');box(0,31,600,8,'#354052');box(0,39,600,3,'#080d16');
-    [55,175,425,545].forEach(x=>{box(x,8,7,30,'#384657');box(x-2,26,11,3,'#667180')});
-    box(115,13,370,9,'#303b49');box(125,15,350,2,'#9b6946');box(72,39,456,3,'#d58a45');glow(300,45,95,'rgba(216,139,70,.15)');
-    [100,300,500].forEach(x=>{box(x-32,40,64,2,'#e4a65d');glow(x,47,45,'rgba(226,157,83,.12)')});
-    // Wall concrete texture
-    for(let i=0;i<180;i++){const x=(i*73)%600,y=48+(i*37)%202;box(x,y,1,1,i%3?'#344050':'#111a27')}
-    // Acoustic treatment: side bass traps and alternating fabric panels
-    box(0,52,30,190,'#101925');box(570,52,30,190,'#101925');
-    [35,88,141,194,247,300,353,406,459,512].forEach((x,i)=>{
-      box(x,76,40,145,i%2?'#202d3d':'#1b2939','#526072');
-      for(let y=82;y<218;y+=5)line(x+4,y,x+36,y,i%2?'#354456':'#2b3b4e');
-      line(x+6,80,x+6,216,'#121d2a');
-    });
-    [8,562].forEach(x=>{box(x,57,24,185,'#111a26','#6a5147');for(let y=65;y<235;y+=9)box(x+4,y,16,2,'#4a3c3b')});
-    // Rear shelving with small hardware, records and plants
-    box(42,91,103,67,'#0c1420','#75604e');box(42,122,103,4,'#a16c49');box(42,155,103,4,'#a16c49');
-    for(let i=0;i<7;i++){box(49+i*13,99,9,21,['#41536a','#70483e','#344e5d'][i%3]);line(51+i*13,101,51+i*13,117,'#b28a64')}
-    for(let i=0;i<5;i++){box(48+i*18,130,13,20,'#25384b');box(51+i*18,134,7,2,'#7a8a99')}
-    // Wall art / framed release posters
-    const poster=(x,y,bg,top,bottom)=>{box(x,y,48,68,'#080e17','#927458');box(x+3,y+3,42,51,bg);box(x+7,y+8,34,2,'#d6a86a');dot(x+24,y+27,10,'#d68c55');box(x+8,y+42,32,2,'#111b29');label(x+24,y+61,top,'#ead3b1',5);label(x+24,y+66,bottom,'#7da9bf',4)};
-    poster(164,76,'#30445a','ROOM 01','ATELIER');poster(390,78,'#543b3b','SOUND','IN MOTION');
-    // Wall-mounted calendar, legible and visually distinct
-    box(47,174,70,65,'#0a121d','#8291a0');box(47,174,70,12,'#29415b');label(82,183,'STUDIO / DATES','#f2d5a5',6);
-    for(let i=0;i<7;i++){box(54+(i%7)*8,194,6,6,'#35465b');box(54+(i%7)*8,204,6,6,'#35465b');box(54+(i%7)*8,214,6,6,'#35465b')}
-    box(77,205,6,6,'#d98d4f');label(82,233,'BOOKINGS','#75d9ed',5);
-    // Door and illuminated Atelier plaque
-    box(520,82,61,163,'#080f19','#596879');box(525,87,51,153,'#172536','#3e5062');box(532,96,37,137,'#1d2c3c');
-    box(537,108,27,2,'#40556b');dot(566,165,2,'#d9a25d');box(527,69,48,9,'#213d54','#6bd4ef');label(551,76,'ATELIER','#bcecff',6);glow(551,75,25,'rgba(77,196,231,.12)');
-    // THE VISION display integrated into wall
-    box(250,79,104,66,'#080d16','#718293');box(255,84,94,53,'#172c42');
-    const screen=c.createLinearGradient(255,85,349,137);screen.addColorStop(0,'#243f59');screen.addColorStop(1,'#0c1828');box(256,85,92,51,screen);
-    glow(302,111,35,'rgba(214,135,72,.25)');dot(302,111,13,'#b77b53');box(267,126,69,2,'#e1b06b');label(302,151,'THE VISION','#eac18a',6);
-    // Floorboards, perspective seams and cable runs
-    for(let i=0;i<11;i++){const yy=265+i*10;line(0,yy,600,yy,'#3a3437',1);line(300,yy,300+(i-4)*43,360,'#171c25',1)}
-    for(let i=0;i<8;i++){line(45+i*72,257,15+i*84,360,'#51413a',1)}
-    // Desk: thick timber top, shadow, metal legs and front fascia
-    box(124,250,366,12,'#090e16');box(119,242,374,12,'#80583f','#c08a5b');box(125,246,362,3,'#c39468');box(137,254,9,72,'#252b33');box(466,254,9,72,'#252b33');box(142,263,324,49,'#29262a','#5a463d');box(150,269,308,3,'#49362f');
-    // Main display, DAW lanes and meter bridge
-    box(220,154,180,91,'#080d14','#8291a0');box(225,159,170,80,'#101e2d','#304e68');box(232,166,156,9,'#1c344b');
-    label(310,173,'ATELIER  /  SESSION 04','#a9d8e9',5);
-    for(let i=0;i<8;i++){const yy=181+i*6;box(233,yy,24,3,'#31465b');for(let j=0;j<5;j++){const ww=7+(i*j*3)%23;box(263+j*23,yy,ww,3,['#5bb9ca','#d99a55','#8299c2'][j%3])}}
-    box(233,232,154,2,'#6bcce1');box(298,245,24,8,'#3c4653');box(289,251,42,3,'#6e7781');
-    // Studio monitors, cones, stands and small indicator LEDs
-    const speaker=x=>{box(x-24,180,48,66,'#101a28','#728091');box(x-20,184,40,58,'#1b2a3b');dot(x,204,15,'#070d15');dot(x,204,10,'#3d6279');dot(x,204,4,'#8da9ad');dot(x,231,6,'#070d15');dot(x,231,3,'#b17850');dot(x+17,189,2,'#7ee2e9');box(x-16,248,32,3,'#46515d')};
-    speaker(183);speaker(437);
-    // Interface, keyboard, pads, faders, cables
-    box(270,244,76,7,'#111a26','#6c7d8e');for(let i=0;i<17;i++)box(275+i*4,246,2,3,i%3?'#c3c4bd':'#6d8396');
-    box(357,238,39,12,'#17283a','#6e8193');for(let i=0;i<4;i++){dot(363+i*9,244,2,['#6dd9e7','#d99a55','#8395b1','#d56d4c'][i])}
-    box(410,242,40,8,'#182a3a','#637b91');for(let i=0;i<4;i++)box(414+i*9,244,3,4,'#a2b3c2');
-    // Outboard rack on right, with knobs and illuminated meters
-    box(493,184,25,137,'#0b121d','#69798b');for(let i=0;i<4;i++){box(497,190+i*31,17,25,'#1d2b3b','#45576b');for(let j=0;j<3;j++)dot(501+j*6,198+i*31,1.5,['#d89a55','#78cbd5','#8c9db1'][j]);box(500,207+i*31,11,2,'#72899c')}
-    // Chair and producer silhouette, state-aware
-    if(roomState!=='AVAILABLE'&&roomState!=='AFTER HOURS'){
-      box(267,291,67,7,'#080d16');box(278,260,46,31,'#263b53','#8d6650');box(283,264,36,22,'#334d69');box(298,291,5,28,'#6a5147');box(277,316,47,4,'#6a5147');dot(301,242,9,'#bd8667');box(293,250,17,22,'#304b68');box(291,232,20,5,'#17202b');dot(292,241,2,'#10151d');dot(310,241,2,'#10151d');
-    }else{
-      box(277,271,48,7,'#17202b');box(289,278,22,32,'#25394d','#6d574a');line(300,310,300,326,'#9a7354',3);line(300,326,282,332,'#9a7354',2);line(300,326,319,332,'#9a7354',2);
-    }
-    // Warm desk lamp, mug, loose notes, plant and cable detail
-    box(151,219,3,24,'#8c674a');line(153,220,170,211,'#bd8b5a',3);box(164,207,14,5,'#d99c57');glow(170,215,36,'rgba(232,158,78,.22)');
-    box(205,235,17,7,'#d7c6a9');line(208,236,218,236,'#9d876f',1);box(370,231,12,10,'#6d4031','#c18b60');box(369,229,14,2,'#e4c49b');
-    // cables looping below desk
-    for(let i=0;i<5;i++){c.strokeStyle=['#090e16','#5d493c','#1a2c3d'][i%3];c.lineWidth=1;c.beginPath();c.moveTo(180+i*48,258);c.bezierCurveTo(170+i*45,285,210+i*40,296,190+i*45,321);c.stroke()}
-    // Side plant and floor crate
-    box(555,267,28,29,'#1b2831','#566b5d');for(let i=0;i<7;i++){line(569,271,552+(i%4)*9,244+Math.floor(i/4)*9,'#638a69',2)}
-    box(39,278,55,39,'#171f2b','#5d4d40');for(let i=0;i<4;i++)box(44+i*12,285,8,27,'#273b50');
-    // Fine details: wall conduit, sockets, acoustic labels, floor light spill
-    line(18,45,18,235,'#536071',2);line(22,45,22,235,'#182535',2);box(15,236,12,7,'#47505b');
-    box(474,228,20,12,'#111b28','#607184');dot(480,234,2,'#d88b4a');dot(488,234,2,'#73d3e2');
-    glow(305,258,120,'rgba(199,122,61,.10)');glow(545,251,55,'rgba(62,135,171,.08)');
-    // Restrained pixel grain and vignette
-    for(let i=0;i<420;i++){const x=(i*97)%600,y=(i*53)%360;box(x,y,1,1,i%2?'rgba(220,222,224,.08)':'rgba(0,0,0,.12)')}
-    const vignette=c.createRadialGradient(300,175,90,300,175,370);vignette.addColorStop(0,'rgba(0,0,0,0)');vignette.addColorStop(1,'rgba(2,7,15,.55)');box(0,0,600,360,vignette);
-    if(roomState==='AFTER HOURS'){box(0,0,600,360,'rgba(3,8,17,.42)');glow(302,111,55,'rgba(52,115,157,.12)');glow(170,215,35,'rgba(0,0,0,0)')}
-    tex.refresh();
-    this.add.image(600,360,'atelier-room-art').setDisplaySize(1200,720).setDepth(0);
-    const addHotspot=(id,x,y,w,h,labelText)=>{const z=this.add.zone(x,y,w,h).setInteractive({useHandCursor:true}).setDepth(5);const t=this.add.text(x,y+h/2+12,labelText,{fontFamily:'monospace',fontSize:'12px',color:'#b9eaff',backgroundColor:'#091522cc',padding:{x:7,y:4}}).setOrigin(.5).setDepth(6);z.on('pointerover',()=>t.setColor('#ffd18a'));z.on('pointerout',()=>t.setColor('#b9eaff'));z.on('pointerdown',()=>onSelect(id))};
-    addHotspot('calendar',164,405,180,160,'OPEN CALENDAR ↗');
-    addHotspot('computer',620,500,370,240,'SERVICES / BOOKING');
-    addHotspot('speakers',365,405,190,190,'MUSIC & BEATS');
-    addHotspot('speakers',875,405,190,190,'MUSIC & BEATS');
-    addHotspot('posters',420,205,150,150,'SELECTED WORK');
-    addHotspot('posters',780,205,150,150,'SELECTED WORK');
-    addHotspot('door',1100,330,160,360,'CONTACT / LOCATION');
-    addHotspot('vision',600,220,220,150,'THE VISION ↗');
-    // Live-session signal: restrained moving meter and status lamp
-    if(roomState==='LIVE SESSION'){
-      const signal=this.add.circle(774,326,4,0x78e0d7).setDepth(7);
-      this.tweens.add({targets:signal,alpha:{from:1,to:.18},scale:{from:1,to:1.8},duration:620,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
-      const meter=this.add.rectangle(0,0,3,14,0x69d9ff).setOrigin(.5,1).setPosition(755,456).setDepth(7);
-      this.tweens.add({targets:meter,scaleY:{from:.35,to:1.4},duration:260,yoyo:true,repeat:-1,repeatDelay:110,ease:'Sine.easeInOut'});
-    }
-    this.add.text(28,22,'ATELIER  /  THE UNDERGROUND ROOM',{fontFamily:'monospace',fontSize:'16px',color:'#e6d5bd',stroke:'#080d18',strokeThickness:4}).setDepth(8);
-    this.add.text(1172,22,roomState,{fontFamily:'monospace',fontSize:'12px',color:'#ffc56a',stroke:'#080d18',strokeThickness:4}).setOrigin(1,0).setDepth(8);
-    this.add.text(600,692,'EXPLORE THE ROOM  ·  SELECT AN OBJECT',{fontFamily:'monospace',fontSize:'10px',color:'#9db0c8',stroke:'#080d18',strokeThickness:3}).setOrigin(.5).setDepth(8);
-   }
-  }
-  game.current=new Phaser.Game({type:Phaser.CANVAS,width:1200,height:720,parent:host.current,backgroundColor:'#0a111c',pixelArt:true,antialias:false,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[Room]});
-  return()=>{game.current?.destroy(true);game.current=null};
- },[onSelect,roomState]);
- return <div className="game-frame"><div ref={host} className="game-host"/></div>
+export default function App(){
+ const[panel,setPanel]=useState(null),[roomState,setRoomState]=useState('AVAILABLE'),[intro,setIntro]=useState(!sessionStorage.getItem('atelier-intro-seen'));
+ const closeIntro=()=>{sessionStorage.setItem('atelier-intro-seen','1');setIntro(false)};
+ useEffect(()=>{if(!intro)return;const timer=window.setTimeout(closeIntro,10000);return()=>window.clearTimeout(timer)},[intro]);
+ return <main className="shell"><header><div className="brand">ATELIER<span> / INTERACTIVE STUDIO</span></div><div className={`status ${roomState.toLowerCase().replaceAll(' ','-')}`}><i/>{roomState}</div></header>
+ <section className="intro-copy"><p className="eyebrow">A PLACE TO MAKE SOMETHING</p><h1>ENTER THE ROOM.</h1><p>Explore your room. Use the D-pad to move and A to interact.</p></section>
+ <section className="state-switch"><span>ROOM STATUS</span>{['LIVE SESSION','AVAILABLE','AFTER HOURS'].map(s=><button key={s} className={roomState===s?'selected':''} onClick={()=>setRoomState(s)}>{s}</button>)}</section>
+ <StudioWorld onSelect={setPanel} roomState={roomState}/>
+ <footer><span>ATELIER · CREATE WHAT'S NEXT</span><span>FIRST-PERSON PROTOTYPE / 002</span></footer>
+ {panel&&<div className="modal-backdrop" onClick={()=>setPanel(null)}><section className={`modal ${panel==='calendar'?'calendar-modal':''}`} onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setPanel(null)}>×</button>{panel==='calendar'?<BookingCalendar/>:<><p className="eyebrow">INTERACTIVE OBJECT</p><h2>{panels[panel]?.[0]||'ATELIER'}</h2><p>{panels[panel]?.[1]||''}</p><button className="action" onClick={()=>setPanel(null)}>BACK TO ROOM · B</button></>}</section></div>}
+ {intro&&<div className="intro"><div className="intro-logo">ATELIER</div><p>IT STARTS IN A ROOM.</p><button onClick={closeIntro}>SKIP INTRO ↗</button><small>10-SECOND INTRO CONCEPT</small></div>}
+ </main>
 }
-export default function App(){const[panel,setPanel]=useState(null),[roomState,setRoomState]=useState('AVAILABLE'),[intro,setIntro]=useState(!sessionStorage.getItem('atelier-intro-seen'));const closeIntro=()=>{sessionStorage.setItem('atelier-intro-seen','1');setIntro(false)};useEffect(()=>{if(!intro)return;const timer=window.setTimeout(closeIntro,10000);return()=>window.clearTimeout(timer)},[intro]);return <main className="shell"><header><div className="brand">ATELIER<span> / INTERACTIVE STUDIO</span></div><div className={`status ${roomState.toLowerCase().replaceAll(' ','-')}`}><i/>{roomState}</div></header><section className="intro-copy"><p className="eyebrow">A PLACE TO MAKE SOMETHING</p><h1>ENTER THE ROOM.</h1><p>Explore the studio. Click the objects to discover what happens here.</p></section><section className="state-switch"><span>ROOM STATUS</span>{['LIVE SESSION','AVAILABLE','AFTER HOURS'].map(s=><button key={s} className={roomState===s?'selected':''} onClick={()=>setRoomState(s)}>{s}</button>)}</section><StudioScene onSelect={setPanel} roomState={roomState}/><footer><span>ATELIER · CREATE WHAT'S NEXT</span><span>PROTOTYPE / 001</span></footer>{panel&&<div className="modal-backdrop" onClick={()=>setPanel(null)}><section className={"modal "+(panel==="calendar"?"calendar-modal":"")} onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setPanel(null)}>×</button>{panel==="calendar"?<BookingCalendar/>:<><p className="eyebrow">INTERACTIVE OBJECT</p><h2>{panels[panel][0]}</h2><p>{panels[panel][1]}</p><button className="action" onClick={()=>setPanel(null)}>BACK TO STUDIO</button></>}</section></div>}{intro&&<div className="intro"><div className="intro-logo">ATELIER</div><p>IT STARTS IN A ROOM.</p><button onClick={closeIntro}>SKIP INTRO ↗</button><small>10-SECOND INTRO CONCEPT</small></div>}</main>}
