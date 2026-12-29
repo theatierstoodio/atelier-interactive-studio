@@ -35,7 +35,7 @@ function StudioWorld({onSelect,roomState,onState}){
  const host=useRef(null),hint=useRef(null),room=useRef(null),state=useRef(roomState);
  state.current=roomState;
  useEffect(()=>{room.current=startRoom(host.current,hint.current,onSelect,state);return()=>room.current.dispose()},[]);
- const hold=k=>({onPointerDown:()=>{room.current.keys[k]=true},onPointerUp:()=>{room.current.keys[k]=false},onPointerLeave:()=>{room.current.keys[k]=false},onPointerCancel:()=>{room.current.keys[k]=false}});
+ const hold=k=>({onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);room.current.keys[k]=true},onPointerUp:e=>{room.current.keys[k]=false;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)},onPointerCancel:()=>{room.current.keys[k]=false}});
  const states=['AVAILABLE','LIVE SESSION','AFTER HOURS'];
  return <div className="world-shell"><div className="world-viewport" ref={host}><div className="crosshair"><i/><b/></div><div className="aim-hint" ref={hint}/></div>
  <div className="hud"><button onClick={()=>onState(states[(states.indexOf(roomState)+1)%3])}>{roomState}</button><div>{['#2ed3dd','#4d7cff','#a066ff','#ff4d5e','#e8eef2'].map(c=><button key={c} aria-label={'Room colour '+c} className="dot" style={{background:c}} onClick={()=>room.current.setColor(c)}/>)}</div></div>
