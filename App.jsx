@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
-const panels={calendar:['STUDIO CALENDAR','Booking availability and requests will live here.'],computer:['ATELIER SERVICES','Recording · Production · Mixing · Mastering · Visual content'],speakers:['MUSIC / BEATS','A catalogue for Atelier releases, productions and beats.'],posters:['SELECTED WORK','Artist projects, releases and behind-the-scenes work.'],door:['FIND ATELIER','Contact details, location and booking enquiries.'],vision:['THE VISION','A short cinematic Atelier introduction, around 10 seconds, with a skip button.']};
+const panels={calendar:['STUDIO CALENDAR','Choose a preferred date and send a session request. Atelier confirms availability personally.'],computer:['ATELIER SERVICES','Recording, production, mixing, mastering and visual content. Explore the studio services and release packages.'],speakers:['MUSIC / BEATS','Listen to Atelier productions, browse available beats and explore released projects.'],posters:['SELECTED WORK','A collection of artist projects, releases, visual campaigns and work made inside Atelier.'],door:['FIND ATELIER','Studio location, directions and direct contact details for enquiries and collaborations.'],vision:['THE VISION','A cinematic look at what can happen when an idea leaves the room.']};
 
 function BookingCalendar(){
  const today=new Date();today.setHours(0,0,0,0);
@@ -129,10 +129,19 @@ function StudioScene({onSelect,roomState}){
     const addHotspot=(id,x,y,w,h,labelText)=>{const z=this.add.zone(x,y,w,h).setInteractive({useHandCursor:true}).setDepth(5);const t=this.add.text(x,y+h/2+12,labelText,{fontFamily:'monospace',fontSize:'12px',color:'#b9eaff',backgroundColor:'#091522cc',padding:{x:7,y:4}}).setOrigin(.5).setDepth(6);z.on('pointerover',()=>t.setColor('#ffd18a'));z.on('pointerout',()=>t.setColor('#b9eaff'));z.on('pointerdown',()=>onSelect(id))};
     addHotspot('calendar',164,405,180,160,'OPEN CALENDAR ↗');
     addHotspot('computer',620,500,370,240,'SERVICES / BOOKING');
-    addHotspot('speakers',365,405,270,190,'MUSIC & BEATS');
-    addHotspot('posters',420,205,135,150,'SELECTED WORK');
+    addHotspot('speakers',365,405,190,190,'MUSIC & BEATS');
+    addHotspot('speakers',875,405,190,190,'MUSIC & BEATS');
+    addHotspot('posters',420,205,150,150,'SELECTED WORK');
+    addHotspot('posters',780,205,150,150,'SELECTED WORK');
     addHotspot('door',1100,330,160,360,'CONTACT / LOCATION');
     addHotspot('vision',600,220,220,150,'THE VISION ↗');
+    // Live-session signal: restrained moving meter and status lamp
+    if(roomState==='LIVE SESSION'){
+      const signal=this.add.circle(774,326,4,0x78e0d7).setDepth(7);
+      this.tweens.add({targets:signal,alpha:{from:1,to:.18},scale:{from:1,to:1.8},duration:620,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
+      const meter=this.add.rectangle(0,0,3,14,0x69d9ff).setOrigin(.5,1).setPosition(755,456).setDepth(7);
+      this.tweens.add({targets:meter,scaleY:{from:.35,to:1.4},duration:260,yoyo:true,repeat:-1,repeatDelay:110,ease:'Sine.easeInOut'});
+    }
     this.add.text(28,22,'ATELIER  /  THE UNDERGROUND ROOM',{fontFamily:'monospace',fontSize:'16px',color:'#e6d5bd',stroke:'#080d18',strokeThickness:4}).setDepth(8);
     this.add.text(1172,22,roomState,{fontFamily:'monospace',fontSize:'12px',color:'#ffc56a',stroke:'#080d18',strokeThickness:4}).setOrigin(1,0).setDepth(8);
     this.add.text(600,692,'EXPLORE THE ROOM  ·  SELECT AN OBJECT',{fontFamily:'monospace',fontSize:'10px',color:'#9db0c8',stroke:'#080d18',strokeThickness:3}).setOrigin(.5).setDepth(8);
