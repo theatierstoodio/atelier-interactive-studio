@@ -59,12 +59,23 @@ function StudioWorld({onSelect,roomState}){
   cube(0,3.34,-5.3,3.35,.08,.35,mats.dark);cube(0,1.9,-5.25,.08,2.65,.1,mats.metal);cube(-1.35,1.65,-5.22,.04,2.8,.08,mats.metal);cube(1.35,1.65,-5.22,.04,2.8,.08,mats.metal);
   // Mic stand in booth
   cube(0,.85,-4.95,.045,1.5,.045,mats.metal);cube(0,1.58,-4.95,.035,.8,.035,mats.metal);cube(0,1.98,-4.95,.13,.18,.13,mats.dark);
-  // Calendar: deliberately prominent, lit and reachable on the left wall
-  const calGroup=new THREE.Group();calGroup.position.set(-6.82,2.15,-1.45);calGroup.rotation.y=Math.PI/2;world.add(calGroup);
-  cube(.0,0,0,1.42,1.62,.12,mats.dark,calGroup);cube(0,.62,.075,1.3,.24,.035,new THREE.MeshStandardMaterial({color:'#163c53',emissive:'#087eaa',emissiveIntensity:.9}),calGroup);
-  for(let r=0;r<5;r++)for(let c=0;c<7;c++)cube(-.52+c*.17,.24-r*.16,.11,.105,.095,.025,r===1&&c===3?mats.warm:mats.screen,calGroup);
-  cube(0,-.59,.1,.9,.07,.03,mats.cyan,calGroup);point(-6.25,2.6,-1.45,'#20bce9',8,4);
-  const calendarHit=cube(-6.69,2.15,-1.45,.42,1.55,.8,mats.screen);calendarHit.userData.panel='calendar';
+  // Prominent illuminated wall calendar: large header, clear grid, dedicated picture light and interaction frame.
+  const calGroup=new THREE.Group();calGroup.position.set(-6.78,2.12,-1.25);calGroup.rotation.y=Math.PI/2;world.add(calGroup);
+  cube(0,0,0,1.9,2.05,.16,mats.dark,calGroup);
+  cube(0,0,.09,1.78,1.92,.035,new THREE.MeshStandardMaterial({color:'#102b40',roughness:.65}),calGroup);
+  cube(0,.76,.13,1.78,.38,.06,new THREE.MeshStandardMaterial({color:'#07516e',emissive:'#087eaa',emissiveIntensity:1.6}),calGroup);
+  cube(0,.96,.17,1.45,.035,.025,mats.cyan,calGroup);
+  // Calendar title plate and bright date grid.
+  cube(0,.59,.16,1.48,.055,.025,mats.cyan,calGroup);
+  for(let r=0;r<5;r++)for(let c=0;c<7;c++){
+    const cell=cube(-.66+c*.22,.28-r*.17,.16,.145,.115,.035,(r===1&&c===3)?mats.warm:mats.screen,calGroup);
+    if((r+c)%4===0)cube(-.66+c*.22,.28-r*.17,.19,.055,.018,.012,mats.cyan,calGroup);
+  }
+  cube(0,-.68,.15,1.25,.09,.04,mats.cyan,calGroup);
+  // Dedicated overhead calendar light, separate from the room's ambient colour.
+  cube(0,1.13,.02,1.1,.07,.22,mats.metal,calGroup);cube(0,1.08,.14,.92,.035,.12,mats.warm,calGroup);
+  point(-6.05,2.8,-1.25,'#24bce9',11,5);point(-6.05,2.92,-1.25,'#b8e9f7',2.2,2);
+  const calendarHit=cube(-6.65,2.12,-1.25,.65,2.15,1.0,mats.screen);calendarHit.userData.panel='calendar';
   // Lounge: couch, pillows, coffee table, rug and plant
   cube(-4.65,.65,1.1,3.2,.65,1.15,mats.fabric);cube(-4.65,1.25,.58,3.2,1.1,.38,mats.fabric);for(const x of [-5.65,-4.65,-3.65])cube(x,1.22,.95,.8,.52,.25,mats.wall2);
   cube(-4.65,.06,1.1,3.5,.12,1.45,mats.dark);cube(-4.5,.35,-.65,2.15,.12,1.15,mats.wood);cube(-4.5,.55,-.65,2.15,.12,1.15,mats.wood);
@@ -75,14 +86,61 @@ function StudioWorld({onSelect,roomState}){
   const poster=cube(-4.3,2.55,-5.78,1.35,1.45,.08,mats.screen);poster.userData.panel='posters';
   // Wall TV: user media screen target
   cube(-2.2,2.45,-5.78,2.15,1.3,.16,mats.dark);const tv=cube(-2.2,2.45,-5.67,1.95,1.1,.035,mats.screen);tv.userData.panel='tv';point(-2.2,2.5,-5.2,'#17b9ee',2,3);
-  // Recording desk and monitors on right side
-  cube(3.9,.78,-3.4,5.6,.18,1.65,mats.wood);cube(3.9,.37,-3.4,5.35,.72,1.48,mats.dark);
-  for(const x of [1.65,6.15]){cube(x,1.85,-4.1,.85,1.15,.55,mats.dark);cube(x,1.85,-3.79,.65,.82,.035,mats.screen);cube(x,1.25,-3.45,.85,.85,.55,mats.metal);cube(x,1.25,-3.14,.42,.42,.08,mats.dark)}
-  cube(3.9,1.55,-4.05,2.2,1.25,.14,mats.dark);cube(3.9,1.55,-3.96,2.0,1.05,.03,mats.screen);
-  for(let i=0;i<8;i++)cube(2.4+i*.42,.92,-3.1,.3,.035,.48,mats.metal);
-  // Rack gear and wall-mounted acoustic treatment
-  for(let x of [-6.65,-5.9,5.8,6.55])for(let y of [1.15,2.25])cube(x,y,-4.9,.45,.82,.12,mats.fabric);
-  cube(6.5,1.45,-2.05,.72,2.5,.8,mats.dark);for(let i=0;i<5;i++){cube(6.5,.55+i*.42,-1.62,.52,.22,.025,mats.screen);for(let j=0;j<3;j++)cube(6.34+j*.15,.55+i*.42,-1.58,.045,.045,.025,mats.cyan)}
+  // Detailed production desk: timber top, front fascia, drawer seams, legs and cable tray.
+  cube(3.9,.78,-3.4,5.9,.2,1.9,mats.wood);cube(3.9,.38,-3.4,5.65,.62,1.72,mats.dark);
+  for(const x of [1.15,6.55]){cube(x,.4,-3.4,.12,.72,1.65,mats.metal);cube(x,.1,-3.4,.7,.08,1.8,mats.dark)}
+  for(let i=0;i<4;i++){cube(2.05+i*.92,.52,-2.52,.72,.035,.025,mats.metal);cube(2.38+i*.92,.52,-2.49,.07,.035,.025,mats.cyan)}
+  cube(3.9,.96,-3.95,2.45,.12,.12,mats.metal);
+  // Two stacked pairs of nearfield monitors: one vertical pair on each side of the main display.
+  const makeMonitor=(x,y,z,scale=1)=>{
+    const g=new THREE.Group();g.position.set(x,y,z);world.add(g);
+    cube(0,0,0,.78*scale,.98*scale,.52*scale,mats.dark,g);
+    cube(0,0,.272*scale,.68*scale,.88*scale,.035*scale,mats.metal,g);
+    const woofer=add(new THREE.CylinderGeometry(.205*scale,.205*scale,.045*scale,12),mats.fabric,0,-.13*scale,.305*scale,g);woofer.rotation.x=Math.PI/2;
+    const cone=add(new THREE.CylinderGeometry(.13*scale,.13*scale,.05*scale,12),mats.metal,0,-.13*scale,.34*scale,g);cone.rotation.x=Math.PI/2;
+    const dust=add(new THREE.CylinderGeometry(.055*scale,.055*scale,.055*scale,10),mats.dark,0,-.13*scale,.375*scale,g);dust.rotation.x=Math.PI/2;
+    const tweeter=add(new THREE.CylinderGeometry(.075*scale,.075*scale,.04*scale,10),mats.fabric,0,.29*scale,.31*scale,g);tweeter.rotation.x=Math.PI/2;
+    const led=cube(.25*scale,.39*scale,.31*scale,.045*scale,.045*scale,.025*scale,mats.cyan,g);
+    cube(0,-.53*scale,0,.86*scale,.07*scale,.58*scale,mats.metal,g);
+    return g;
+  };
+  makeMonitor(1.65,2.25,-4.35,.92);makeMonitor(1.65,1.23,-4.35,.92);
+  makeMonitor(6.12,2.25,-4.35,.92);makeMonitor(6.12,1.23,-4.35,.92);
+  // Main dual-screen workstation with visible DAW lanes and monitor stands.
+  for(const x of [3.15,4.55]){
+    cube(x,1.78,-4.08,1.28,.92,.13,mats.dark);
+    cube(x,1.78,-3.995,1.14,.76,.025,mats.screen);
+    for(let i=0;i<5;i++)cube(x-.48+i*.23,1.55,-3.975,.13,.025,.012,[mats.cyan,mats.warm,mats.fabric][i%3]);
+    cube(x,1.27,-3.9,.1,.42,.1,mats.metal);cube(x,1.06,-3.9,.62,.05,.35,mats.metal);
+  }
+  // Audio interface: display, gain knobs, input sockets and signal LEDs.
+  cube(3.78,1.02,-3.12,.92,.18,.48,mats.dark);cube(3.78,1.12,-3.08,.35,.08,.025,mats.screen);
+  for(let i=0;i<5;i++){const knob=add(new THREE.CylinderGeometry(.045,.045,.045,10),mats.metal,3.48+i*.15,1.12,-2.84);knob.rotation.x=Math.PI/2;cube(3.48+i*.15,1.02,-2.83,.035,.035,.025,i%2?mats.cyan:mats.warm)}
+  // Keyboard, mouse, pad controller and faders.
+  cube(3.75,.91,-2.68,1.65,.055,.48,mats.dark);
+  for(let r=0;r<4;r++)for(let k=0;k<15;k++)cube(3.02+k*.105,.947,-2.84+r*.095,.075,.018,.055,mats.metal);
+  cube(5.05,.94,-2.72,.18,.08,.25,mats.metal);cube(5.05,.99,-2.69,.06,.025,.1,mats.cyan);
+  cube(2.55,.94,-2.8,.58,.07,.55,mats.dark);
+  for(let i=0;i<8;i++){cube(2.35+i*.075,.99,-2.62,.045,.025,.12,mats.metal);cube(2.35+i*.075,1.02,-2.58,.025,.035,.035,mats.cyan)}
+  // Headphones hanging from a side hook and a microphone arm.
+  const hp=add(new THREE.TorusGeometry(.19,.035,6,12,Math.PI),mats.dark,5.65,1.2,-2.9);hp.rotation.z=Math.PI;
+  cube(5.86,1.08,-2.9,.16,.18,.13,mats.fabric);
+  cube(5.3,1.18,-3.18,.55,.035,.035,mats.metal);cube(5.05,1.34,-3.18,.035,.34,.035,mats.metal);cube(4.95,1.51,-3.18,.2,.13,.12,mats.dark);
+  // Cable runs from the desk down to the equipment rack.
+  for(let i=0;i<4;i++){const cable=add(new THREE.TorusGeometry(.18,.012,4,12,Math.PI),mats.dark,2.5+i*.35,.27,-2.45);cable.rotation.x=Math.PI/2}
+  // Acoustic treatment: thick fabric panels, framed edges and bass-trap columns.
+  for(let x of [-6.65,-5.9,5.8,6.55])for(let y of [1.15,2.25]){
+    cube(x,y,-4.9,.48,.86,.16,mats.fabric);cube(x,y,-4.8,.38,.74,.025,mats.wall2);
+    for(let k=0;k<5;k++)cube(x-.15+k*.075,y,-4.77,.018,.68,.018,mats.metal);
+  }
+  // Right-side outboard rack with distinct units, knobs, meters and patch points.
+  cube(6.5,1.45,-2.05,.9,2.55,.95,mats.dark);
+  for(let i=0;i<5;i++){
+    cube(6.5,.48+i*.46,-1.55,.72,.34,.035,mats.metal);
+    cube(6.5,.48+i*.46,-1.525,.62,.22,.02,mats.dark);
+    for(let j=0;j<4;j++){const x=6.28+j*.14;const k=add(new THREE.CylinderGeometry(.035,.035,.035,8),mats.warm,x,.49+i*.46,-1.49);k.rotation.x=Math.PI/2}
+    cube(6.5,.58+i*.46,-1.48,.2,.035,.025,mats.cyan);
+  }
   // Door and illuminated signage
   cube(5.8,1.55,-5.78,1.25,3.05,.12,mats.dark);cube(5.8,3.3,-5.68,1.5,.2,.08,mats.cyan);point(5.8,3.15,-5.1,'#16b8ed',3,4);
   // Plants and small environmental details
