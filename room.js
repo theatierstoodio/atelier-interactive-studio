@@ -142,11 +142,10 @@ export function startRoom(root,hint,onSelect,stateRef){
  const size=()=>{const w=root.clientWidth||800,h=root.clientHeight||600;ren.setSize(w/2.2,h/2.2,false);cam.aspect=w/h;cam.fov=w<h?80:62;cam.updateProjectionMatrix()};
  const ro=new ResizeObserver(size);ro.observe(root);size();
  const clock=new THREE.Clock();
- // Movement uses acceleration and drag rather than snapping instantly to full speed.
- // This gives the room a grounded, deliberate first-person feel.
+ // Smooth, continuous movement with a little delayed weight and gentle sway.
  const velocity=new THREE.Vector2(),moveInput=new THREE.Vector2();
- const moveSpeed=2.45,acceleration=10.5,friction=13.5;
- let bobPhase=0,bobAmount=0;
+ const moveSpeed=2.65,acceleration=7.2,friction=5.8;
+ let bobPhase=0,bobAmount=0,lean=0;
  const loop=()=>{raf=requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,s=stateRef.current;
   const f=Number(!!(keys.arrowup||keys.w))-Number(!!(keys.arrowdown||keys.s));
   const side=Number(!!(keys.arrowright||keys.d))-Number(!!(keys.arrowleft||keys.a));
@@ -154,22 +153,19 @@ export function startRoom(root,hint,onSelect,stateRef){
   if(moveInput.lengthSq()>1)moveInput.normalize();
   const wishX=(-Math.sin(yaw)*moveInput.y+Math.cos(yaw)*moveInput.x)*moveSpeed;
   const wishZ=(-Math.cos(yaw)*moveInput.y-Math.sin(yaw)*moveInput.x)*moveSpeed;
-  const blend=1-Math.exp(-acceleration*dt);
+  const blend=1-Math.exp(-(moveInput.lengthSq()>0?acceleration:friction)*dt);
   velocity.x+=(wishX-velocity.x)*blend;
   velocity.y+=(wishZ-velocity.y)*blend;
-  if(moveInput.lengthSq()===0){
-   const damp=Math.exp(-friction*dt);
-   velocity.multiplyScalar(damp);
-   if(velocity.lengthSq()<.0004)velocity.set(0,0);
-  }
   const dx=velocity.x*dt,dz=velocity.y*dt;
   if(free(cam.position.x+dx,cam.position.z))cam.position.x+=dx;else velocity.x=0;
   if(free(cam.position.x,cam.position.z+dz))cam.position.z+=dz;else velocity.y=0;
+  if(velocity.lengthSq()<.0001&&moveInput.lengthSq()===0)velocity.set(0,0);
   const speed=Math.min(velocity.length()/moveSpeed,1);
-  bobAmount+=(speed-bobAmount)*(1-Math.exp(-8*dt));
-  bobPhase+=dt*(7+speed*3);
-  cam.position.y=1.6+Math.sin(bobPhase)*.012*bobAmount;
-  cam.rotation.set(pitch,yaw,0);
+  bobAmount+=(speed-bobAmount)*(1-Math.exp(-5*dt));
+  bobPhase+=dt*(6.5+speed*2.5);
+  lean+=(side*.035-lean)*(1-Math.exp(-4.5*dt));
+  cam.position.y=1.6+Math.sin(bobPhase)*.018*bobAmount;
+  cam.rotation.set(pitch,yaw,lean+Math.sin(bobPhase*.5)*.006*bobAmount);
   const live=s==='LIVE SESSION',late=s==='AFTER HOURS';
   me.visible=live;chair.position.set(live?2.85:2.45,0,live?-2.25:-1.7);chair.rotation.y=live?0:.8;head.position.y=1.42+Math.sin(t*4)*.012;
   amb.intensity=late?.6:1.7;sun.intensity=late?.25:.8;
