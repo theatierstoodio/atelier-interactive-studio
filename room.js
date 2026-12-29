@@ -6,7 +6,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  scene.fog=new THREE.Fog('#111018',18,34);
  const camera=new THREE.PerspectiveCamera(66,1,.08,60);
  camera.rotation.order='YXZ';
- camera.position.set(0,1.62,3.85);
+ camera.position.set(0,1.62,4.25);
  let yaw=0,pitch=-.04;
  const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -20,36 +20,36 @@ export function startRoom(root,hint,onSelect,stateRef){
  const mat=(color,roughness=.82,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
  const white=mat('#f0eee9'),ceilingMat=mat('#f6f4ef'),charcoal=mat('#34343b'),panelMat=mat('#45454d'),black=mat('#111116'),blackSoft=mat('#1a1a20'),walnut=mat('#49301f'),walnutLight=mat('#65452c'),woodDark=mat('#342319'),sofaMat=mat('#55545a'),glass= new THREE.MeshPhysicalMaterial({color:'#a9c5d0',metalness:.05,roughness:.08,transparent:true,opacity:.22,transmission:.25,thickness:.04}),warm=mat('#f1c98b'),purple=mat('#8c42e8'),green=mat('#70c84b');
  const glow=(c,intensity=1)=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
- const add=(geometry,material,x,y,z,parent=scene)=>{const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
- const box=(w,h,d,m,x,y,z,p=scene)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
- const cyl=(r,h,m,x,y,z,p=scene,segments=16)=>add(new THREE.CylinderGeometry(r,r,h,segments),m,x,y,z,p);
- const sphere=(r,m,x,y,z,p=scene)=>add(new THREE.SphereGeometry(r,12,8),m,x,y,z,p);
- const group=(x,y,z,ry=0,panel=null)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.userData.panel=panel;scene.add(g);return g};
+ let furnitureMode=false;const furnitureRoot=new THREE.Group();furnitureRoot.scale.setScalar(.78);scene.add(furnitureRoot);const add=(geometry,material,x,y,z,parent=null)=>{const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(parent||(furnitureMode?furnitureRoot:scene)).add(o);return o};
+ const box=(w,h,d,m,x,y,z,p=null)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+ const cyl=(r,h,m,x,y,z,p=null,segments=16)=>add(new THREE.CylinderGeometry(r,r,h,segments),m,x,y,z,p);
+ const sphere=(r,m,x,y,z,p=null)=>add(new THREE.SphereGeometry(r,12,8),m,x,y,z,p);
+ const group=(x,y,z,ry=0,panel=null)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.userData.panel=panel;(furnitureMode?furnitureRoot:scene).add(g);return g};
  const point=(x,y,z,color,intensity,distance=7)=>{const l=new THREE.PointLight(color,intensity,distance,1.5);l.position.set(x,y,z);scene.add(l);return l};
  const interactive=[];
  const tag=(obj,key)=>{obj.userData.panel=key;interactive.push(obj);return obj};
 
- // ROOM ENVELOPE: 7 x 9 m total, with a 7 x 7 m studio and 7 x 2 m booth.
- const W=7,D=9,H=2.7,front=4.5,partition=-2.5,back=-4.5;
+ // ROOM ENVELOPE: 10 x 10 m total, with a 10 x 8 m studio and 10 x 2 m booth.
+ const W=10,D=10,H=2.7,front=5,partition=-3,back=-5;
  box(W,.12,D,mat('#2a1b13'),0,-.08,0);
  // Long dark-wood floorboards, with alternating grain strips.
- for(let z=-4.4;z<4.5;z+=.42){
-  box(6.96,.035,.405,mat((Math.round((z+4.4)/.42)%3===0)?'#49301f':'#39261b'),0,.005,z);
-  for(let x=-3.1;x<3.2;x+=1.55)box(.012,.012,.39,woodDark,x,.026,z);
+ for(let z=-4.9;z<4.9;z+=.42){
+  box(9.96,.035,.405,mat((Math.round((z+4.9)/.42)%3===0)?'#49301f':'#39261b'),0,.005,z);
+  for(let x=-4.6;x<4.7;x+=1.55)box(.012,.012,.39,woodDark,x,.026,z);
  }
  box(W,.13,D,ceilingMat,0,H+.065,0);
  // Main studio perimeter walls, white with a walnut main entrance.
  box(W,H,.14,white,0,H/2,front);
- box(.14,H,D,white,-3.5,H/2,0);
- box(.14,H,D,white,3.5,H/2,0);
+ box(.14,H,D,white,-5,H/2,0);
+ box(.14,H,D,white,5,H/2,0);
  // Back booth wall and the booth's two outer walls.
  box(W,H,.14,white,0,H/2,back);
- box(.14,H,2,white,-3.5,H/2,-3.5);
- box(.14,H,2,white,3.5,H/2,-3.5);
+ box(.14,H,2,white,-5,H/2,-4);
+ box(.14,H,2,white,5,H/2,-4);
  // Booth partition with clear viewing window and separate door.
- box(.08,H,.16,white,-3.46,H/2,partition);
- box(1.4,H,.16,white,-1.75,H/2,partition);
- box(2.15,H,.16,white,2.425,H/2,partition);
+ box(.08,H,.16,white,-4.96,H/2,partition);
+ box(2.2,H,.16,white,-3.9,H/2,partition);
+ box(4.0,H,.16,white,3.0,H/2,partition);
  box(1.15,.62,.16,white,-1.875,2.39,partition);
  box(1.15,.5,.16,white,-1.875,.25,partition);
  const boothDoor=group(-2.975,0,partition,0,'door');
@@ -62,8 +62,8 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(const x of [-1.02,1.02])box(.045,1.42,.06,charcoal,x,1.62,partition-.11);
  for(const y of [.91,2.33])box(2.1,.045,.06,charcoal,0,y,partition-.11);
  // Main entrance opening is centred on the front wall.
- box(2.96,H,.16,white,-2.02,H/2,front);
- box(2.96,H,.16,white,2.02,H/2,front);
+ box(4.3,H,.16,white,-2.85,H/2,front);
+ box(4.3,H,.16,white,2.85,H/2,front);
  box(2.76,.42,.16,white,0,H-.21,front);
  const entrance=group(0,0,front,Math.PI,'door');
  box(1.08,2.25,.1,walnut,0,1.125,0,entrance);
@@ -74,22 +74,22 @@ export function startRoom(root,hint,onSelect,stateRef){
  // WALL ACOUSTICS: four charcoal panels on each of the four main-room walls.
  const panelW=1.12,panelH=.68;
  for(let i=0;i<4;i++){
-  const x=-2.25+i*1.5;
-  const p=box(panelW,panelH,.10,panelMat,x,1.55,-2.405);box(panelW+.08,panelH+.08,.055,black,x,1.55,-2.48);
-  for(let j=0;j<5;j++)box(.018,.58,.012,mat(j%2?'#55555c':'#3c3c43'),x-.42+j*.21,1.55,-2.34);
-  const p2=box(panelW,panelH,.10,panelMat,x,1.55,4.405);box(panelW+.08,panelH+.08,.055,black,x,1.55,4.48);
-  for(let j=0;j<5;j++)box(.018,.58,.012,mat(j%2?'#55555c':'#3c3c43'),x-.42+j*.21,1.55,4.34);
+  const x=-3.2+i*2.13;
+  const p=box(panelW,panelH,.10,panelMat,x,1.55,-2.905);box(panelW+.08,panelH+.08,.055,black,x,1.55,-2.98);
+  for(let j=0;j<5;j++)box(.018,.58,.012,mat(j%2?'#55555c':'#3c3c43'),x-.42+j*.21,1.55,-2.84);
+  const p2=box(panelW,panelH,.10,panelMat,x,1.55,4.905);box(panelW+.08,panelH+.08,.055,black,x,1.55,4.98);
+  for(let j=0;j<5;j++)box(.018,.58,.012,mat(j%2?'#55555c':'#3c3c43'),x-.42+j*.21,1.55,4.84);
  }
  for(let i=0;i<4;i++){
-  const z=-1.5+i*1.5;
+  const z=-1.9+i*1.95;
   for(const side of [-1,1]){
-   box(.10,panelH,panelW,panelMat,side*3.405,1.55,z);
-   box(.055,panelH+.08,panelW+.08,black,side*3.48,1.55,z);
-   for(let j=0;j<5;j++)box(.012,.58,.018,mat(j%2?'#55555c':'#3c3c43'),side*3.34,1.55,z-.42+j*.21);
+   box(.10,panelH,panelW,panelMat,side*4.905,1.55,z);
+   box(.055,panelH+.08,panelW+.08,black,side*4.98,1.55,z);
+   for(let j=0;j<5;j++)box(.012,.58,.018,mat(j%2?'#55555c':'#3c3c43'),side*4.84,1.55,z-.42+j*.21);
   }
  }
  // Four large square suspended acoustic clouds in a 2 x 2 grid.
- for(const x of [-1.55,1.55])for(const z of [-.65,2.15]){
+ for(const x of [-2.0,2.0])for(const z of [-.7,2.9]){
   box(1.48,.16,1.48,panelMat,x,2.48,z);
   box(1.52,.045,1.52,black,x,2.56,z);
   for(const sx of [-.58,.58])for(const sz of [-.58,.58])box(.025,.25,.025,mat('#77777c'),x+sx,2.72,z+sz);
@@ -99,12 +99,12 @@ export function startRoom(root,hint,onSelect,stateRef){
  const leds=[];
  const addLed=(w,d,y,z0,x0=0)=>{const a=box(w,.035,d,ledMat,x0,y,z0);leds.push(a);return a};
  // Main room perimeter.
- addLed(6.7,.045,2.655,-2.17);addLed(6.7,.045,2.655,4.17);
- const l1=box(.045, .035,6.35,ledMat,-3.17,2.655,1);const l2=box(.045,.035,6.35,ledMat,3.17,2.655,1);leds.push(l1,l2);
+ addLed(9.5,.045,2.655,-2.65);addLed(9.5,.045,2.655,4.65);
+ const l1=box(.045, .035,7.25,ledMat,-4.65,2.655,1);const l2=box(.045,.035,7.25,ledMat,4.65,2.655,1);leds.push(l1,l2);
  // Booth perimeter.
- for(const [x,z,w,d] of [[0,-4.18,6.65,.045],[0,-2.82,6.65,.045],[-3.17,-3.5,.045,1.35],[3.17,-3.5,.045,1.35]]){const a=box(w,.035,d,ledMat,x,2.655,z);leds.push(a)}
+ for(const [x,z,w,d] of [[0,-4.68,9.5,.045],[0,-3.32,9.5,.045],[-4.65,-4,.045,1.35],[4.65,-4,.045,1.35]]){const a=box(w,.035,d,ledMat,x,2.655,z);leds.push(a)}
  const stripLights=[];
- for(const [x,z] of [[-3.1,-2.1],[3.1,-2.1],[-3.1,4.1],[3.1,4.1],[0,-4.1],[0,-2.9]])stripLights.push(point(x,2.5,z,'#8b35e8',.45,4));
+ for(const [x,z] of [[-4.6,-2.6],[4.6,-2.6],[-4.6,4.6],[4.6,4.6],[0,-4.6],[0,-3.4]])stripLights.push(point(x,2.5,z,'#8b35e8',.45,4));
 
  // Warm-white ambient spotlights: perimeter ring plus four in a central straight line.
  const spot=(x,z,aimX,aimZ,booth=false)=>{
@@ -114,23 +114,23 @@ export function startRoom(root,hint,onSelect,stateRef){
   light.position.set(x,2.55,z);light.target.position.set(aimX,0,aimZ);scene.add(light,light.target);light.castShadow=false;
   return light;
  };
- for(const x of [-2.65,-.9,.9,2.65]){spot(x,-2.15,x*.55,0);spot(x,4.15,x*.55,1.7)}
- for(const z of [-1.1,.55,2.2,3.65])spot(-3.15,z,-1.5,z);
- for(const z of [-1.1,.55,2.2,3.65])spot(3.15,z,1.5,z);
- for(const z of [-1.55,-.15,1.25,2.75])spot(0,z,z<.5?-1.5:1.5,z<.5?-.5:3.5);
+ for(const x of [-4,-1.35,1.35,4]){spot(x,-2.65,x*.55,0);spot(x,4.65,x*.55,1.7)}
+ for(const z of [-2.1,-.2,1.7,3.6])spot(-4.65,z,-2,z);
+ for(const z of [-2.1,-.2,1.7,3.6])spot(4.65,z,2,z);
+ for(const z of [-1.8,.0,1.8,3.6])spot(0,z,z<.5?-1.5:1.5,z<.5:-.5:3.5);
  // Soft warm ambient fill, roughly 60% visual contribution.
  const hemi=new THREE.HemisphereLight('#fff0d9','#3a2a27',1.05);scene.add(hemi);
  const fill=new THREE.AmbientLight('#fff0df',.32);scene.add(fill);
  const boothFill=new THREE.PointLight('#ffe3bd',.65,5);boothFill.position.set(0,2.25,-3.5);scene.add(boothFill);
 
- // 5.6 x 5.6 m rug, centred in the 7 x 7 m main studio, using the supplied reference texture.
+ // 5.6 x 5.6 m rug, centred in the enlarged 10 x 8 m main studio, using the supplied reference texture.
  box(5.72,.045,5.72,mat('#21172c'),0,.045,1);
  const rugTexture=new THREE.TextureLoader().load('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAUCAIAAABEXSnwAAADVklEQVR42p1WTW/bRhAdUfxYaSV50Yok4vRgIwYSgwUKJOjBhwQ994/31EMPhHPwIQEKAxR12EReisqKVA9PHqxJym1KEMRKM7v7+Oa9WY5enSVElClFRLnWyWROj9dqu+FxMpnzz0ypqbz+xaM/NrflrnHTOIFOX4Uxa2tPRf1nF5o/s9lfLU3ldUy3q+2/IOhcqZRrrU9FR8xQYYznCyJ6//b1x/yOiMpdMzgnjsaIYoCrn4xoYUwqJZ5udJBaIvJc4O2+/v3mZ6B5k11hxTgat/u63deD5ANHuWvafR1HY9yYVRiDZctdA0zvfjrrwAW10Emm1K8vb54wlEqZa83851ovg8DzBdDgFV1iTo07tMXRmKMfXv1odvs///5yiq0joGUQcBiK68sCiEEG0pZBgOeRbV90KuVuCc46hXNBT+X1sWRYcW2tm50/6g7MIyHXul94tsxqu1ltN+Wu4SkuGi5cZ/pqu2E0RORlSqVSMhTXkCwCxpcpBeZSKTOlOHlt7dpajq6t9XzB8nJLCVWcsvZy9pvPfCAAMTGOwarxi3bUxmqNI4Vd40i5lsQzU8pV6kAfOr9Kzym9vyv4Jd5kV/Bap3xra90WwmNXgm5+x1MuVS4mrtdRQ4tofn9XlLsm1/r8KgUaLrZb9WQyx93vda4+MqUAsY8MdeSDAX9W5pYTxioQtX4ojEkmUSLEyxcvwI2xdhaGRPS5qjj7YjaVvlc1h4vZdDQKJqND1bZEVNZ1WdeXiwVnzsLw0DRV2yZCAIf0PSKSvodxIkRZ14gSURDGRFR9++RBK6wY5gb/dExRGFMYE0dj2A3S5pJ1SPV8kUzmj2Iac6hTuOGjw5WC24f6E1wxdto/2hJswYuwVly7cUNi87KYngD631ffMvAd78onAQPyfAF8LqapvPa/a2Ps4dJ2qqH3LcmqB4udwxigK3M7/kHI/w6oattD01wuFmVdu2gKY+AAyJmIEiFwIxP6NdamUsIBZv+trGt3NQj8+wBBZLMwxE7YZvCE6ms2EWIWhoUxl4sFsB6a42ECTKNR8Onhq5cp1e8rz3xbddyXaz2IJtfaRbMMArae61w3B/7wiWjwW2dQuS4Zp3o/LAZ/ubaFpDKl8q2lRxtyv0A+Ef0DgKhm/CGx5WMAAAAASUVORK5CYII=');
  rugTexture.magFilter=THREE.NearestFilter;rugTexture.minFilter=THREE.NearestFilter;rugTexture.generateMipmaps=false;rugTexture.colorSpace=THREE.SRGBColorSpace;
  const rugMat=new THREE.MeshStandardMaterial({map:rugTexture,roughness:1,metalness:0});
  const rug=add(new THREE.PlaneGeometry(5.6,5.6),rugMat,0,.075,1);rug.rotation.x=-Math.PI/2;
 
- // Workstation at the centre, facing the booth window.
+ // Furniture and equipment are scaled down together so the larger room reads spacious, not empty.\n furnitureMode=true;\n // Workstation at the centre, facing the booth window.
  const desk=group(0,0,.65,0,'computer');
  box(2.65,.12,1.12,black,0,.78,0,desk);
  box(2.55,.045,1.02,mat('#24242b'),0,.86,0,desk);
@@ -255,7 +255,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  tag(terr,'gecko');
  point(2.95,1.2,2.25,'#78d64d',.25,2);
  // Recording booth: mic, stand, pop filter, shock mount and XLR lead.
- const mic=group(.85,0,-3.45,0,'mic');
+ const mic=group(.85,0,-4.15,0,'mic');
  cyl(.035,1.25,black,0,.68,0,mic,10);
  box(.45,.035,.035,black,0,1.28,0,mic);
  cyl(.055,.24,mat('#27272d'),.22,1.28,0,mic,12);
@@ -266,9 +266,9 @@ export function startRoom(root,hint,onSelect,stateRef){
  add(new THREE.TubeGeometry(lead,18,.012,5,false),black,0,0,0,mic);
  tag(mic,'mic');
  // Booth side desk and artist stool.
- box(1.0,.08,.48,black,.1,.78,-4.05);
- box(.08,.72,.08,black,-.28,.36,-4.05);box(.08,.72,.08,black,.48,.36,-4.05);
- cyl(.22,.08,black,.1,.45,-3.95,scene,12);
+ box(1.0,.08,.48,black,.1,.78,-4.55);
+ box(.08,.72,.08,black,-.28,.36,-4.55);box(.08,.72,.08,black,.48,.36,-4.55);
+ cyl(.22,.08,black,.1,.45,-4.45,scene,12);
  // Wall artwork, Atelier logo above sofa and framed release prints.
  const logo=group(-2.45,0,2.55,0,'posters');
  box(1.45,.62,.05,blackSoft,0,2.0,0,logo);
@@ -288,7 +288,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  const ray=new THREE.Raycaster();ray.far=5.2;
  const keys={};let drag=null,target=null,raf=0;
  const velocity=new THREE.Vector2(),speed=2.45;
- const free=(x,z)=>Math.abs(x)<3.15&&z> -2.28&&z<4.12&&!(x>-2.45&&x<2.45&&z< -1.95);
+ const free=(x,z)=>Math.abs(x)<4.65&&z> -2.78&&z<4.72&&!(x>-2.45&&x<2.45&&z< -2.45);
  const down=e=>{drag=[e.clientX,e.clientY];renderer.domElement.setPointerCapture(e.pointerId)};
  const move=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.0044;pitch=THREE.MathUtils.clamp(pitch-(e.clientY-drag[1])*.0038,-.72,.58);drag=[e.clientX,e.clientY]};
  const up=()=>drag=null;
