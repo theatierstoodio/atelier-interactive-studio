@@ -235,7 +235,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(let i=0;i<5;i++){box(.16,.48,.05,[mat('#e0d2b4'),mat('#a88460'),mat('#5c496e')][i%3],-.48+i*.22,.83,-.15)}
  tag(cv,'cv');
  // TV on the right wall with purple backlight.
- const tv=group(3.34,0,-.95,-Math.PI/2,'tv');
+ const tv=group(3.34,0,-.95,0,'tv');
  box(.1,1.25,2.15,black,0,1.75,0,tv);
  box(.035,1.14,2.04,glow('#111622'),-.07,1.75,0,tv);
  for(let i=0;i<12;i++)box(.012,.08+(i%4)*.06,.015,[glow('#8b35e8'),glow('#5bbed0'),glow('#d878a7')][i%3],-.095,1.4+i*.035,-.72+i*.12,tv);
@@ -304,7 +304,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   coffee:{x:-3.5463070689588454,z:3.0085581981751957,rotation:Math.PI/2},
   laptop:{x:-3.5463072756690215,z:3.181405923552955,rotation:Math.PI/2},
   guide:{x:-3.5254656188059297,z:2.712667943749696,rotation:Math.PI/2},
-  tv:{x:4.7,z:2.8356134843827983,rotation:Math.PI/2},
+  tv:{x:4.7,z:2.8356134843827983,rotation:0},
   vinyl:{x:4.573310111236534,z:-0.18121675893657702,rotation:Math.PI/2},
   arcade:{x:-4.492054091836205,z:1.493826096217138,rotation:0},
   cv:{x:3.012961389515726,z:4.7,rotation:0},
