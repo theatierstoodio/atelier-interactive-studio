@@ -287,3 +287,26 @@ button{ -webkit-tap-highlight-color:transparent; }
 @media(max-width:600px){
  .game-frame{box-shadow:0 14px 40px #000a}
 }
+
+
+/* STATE FEEDBACK + RESPONSIVE FINISH */
+.status{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#d9bd91}
+.status i{flex:0 0 7px;margin:0;background:#d7a15d;box-shadow:0 0 9px #d7a15d}
+.status.live-session{color:#8ed8d2}
+.status.live-session i{background:#75dfd2;box-shadow:0 0 11px #75dfd2,0 0 20px #75dfd255}
+.status.available{color:#d7c6a9}
+.status.available i{background:#d7c6a9;box-shadow:0 0 8px #d7c6a9}
+.status.after-hours{color:#8296b2}
+.status.after-hours i{background:#7186a8;box-shadow:0 0 8px #7186a8}
+.game-host{overflow:hidden}
+.game-host canvas{width:100%!important;height:100%!important;object-fit:contain;touch-action:manipulation}
+button:focus-visible{outline:2px solid #8bd9e8;outline-offset:3px}
+.calendar-day:focus-visible,.time-option:focus-visible{outline:2px solid #8bd9e8;outline-offset:2px}
+.modal-backdrop{overscroll-behavior:contain}
+@media(max-width:600px){
+ header{padding-bottom:13px}
+ .status{font-size:9px;letter-spacing:.06em}
+ .game-host{aspect-ratio:5/3}
+ .intro-copy p:last-child{max-width:290px;margin:0 auto;line-height:1.7}
+ .calendar-modal{width:min(720px,100%);max-height:88dvh}
+}
