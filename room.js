@@ -401,6 +401,15 @@ export function startRoom(root,hint,onSelect,stateRef){
   renderer.render(scene,camera);
  };
  loop();
- return {keys,interact,getFurnitureLayout,setFurnitureLayout,setColor(c){ledMat.color.set(c);leds.forEach(o=>o.material=glow(c));stripLights.forEach(l=>l.color.set(c));try{localStorage.setItem('atelier-color',c)}catch{}},dispose(){cancelAnimationFrame(raf);observer.disconnect();removeEventListener('keydown',handleKey);removeEventListener('keyup',handleKey);renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',up);renderer.dispose();renderer.domElement.remove()}
+ const inspectionViews={
+  entrance:{position:[0,1.62,4.35],yaw:0,pitch:-.04},
+  workstation:{position:[0,1.62,-.65],yaw:0,pitch:-.04},
+  booth:{position:[0,1.62,2.4],yaw:Math.PI,pitch:-.04},
+  left:{position:[-4.25,1.62,1.1],yaw:Math.PI/2,pitch:-.04},
+  right:{position:[4.25,1.62,1.1],yaw:-Math.PI/2,pitch:-.04},
+  ceiling:{position:[0,2.48,1],yaw:0,pitch:-.62}
+ };
+ const inspectView=name=>{const v=inspectionViews[name];if(!v)return false;camera.position.set(...v.position);yaw=v.yaw;pitch=v.pitch;camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);return true};
+ return {inspectView,inspectionViews,keys,interact,getFurnitureLayout,setFurnitureLayout,setColor(c){ledMat.color.set(c);leds.forEach(o=>o.material=glow(c));stripLights.forEach(l=>l.color.set(c));try{localStorage.setItem('atelier-color',c)}catch{}},dispose(){cancelAnimationFrame(raf);observer.disconnect();removeEventListener('keydown',handleKey);removeEventListener('keyup',handleKey);renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',up);renderer.dispose();renderer.domElement.remove()}
  };
 }
