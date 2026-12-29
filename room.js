@@ -58,7 +58,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  // Speakers integrated into workstation ends.
  for(const x of [-1.9,1.9]){box(.48,.82,.48,mat('#090b18'),x,1.45,-.55,desk);cyl(.18,.07,mat('#4656a8'),x,1.48,-.28,desk,12);cyl(.085,.06,cyan,x,1.75,-.28,desk,8);box(.38,.035,.02,pink,x,1.98,-.28,desk)}
  // MIDI keyboard, faders, knobs and status lights.
- box(2.2,.12,.48,navy,0,1.02,.37,desk);for(let i=0;i<22;i++){box(.075,.035,.38,i%3?mat('#e8d8d0'):mat('#6f7190'),-.99+i*.095,1.1,.38,desk);if(i%3===0)box(.045,.025,.18,dark,-.99+i*.095,1.125,.38,desk)}
+ box(1.55,.1,.34,navy,0,1.02,.37,desk);for(let i=0;i<18;i++){box(.055,.025,.26,i%3?mat('#d7cde0'):mat('#77718f'),-.47+i*.055,1.08,.37,desk);if(i%3===0)box(.035,.02,.12,dark,-.47+i*.055,1.1,.37,desk)}
  for(let i=0;i<12;i++){cyl(.035,.06,cyan,-.8+i*.145,1.04,-.2,desk,8);box(.035,.12,.035,pink,-.8+i*.145,1.08,.04,desk)}
  // Right-side equipment rack with pixel LEDs.
  const rack=group(4.05,0,-.4,-Math.PI/2,'speakers');box(.85,1.8,.7,navy,0,.9,0,rack);for(let i=0;i<6;i++){box(.72,.19,.04,mat('#17142c'),0,.2+i*.25,.38,rack);for(let j=0;j<5;j++)box(.045,.045,.02,j%2?cyan:pink,-.26+j*.12,.2+i*.25,.41,rack)}
@@ -79,6 +79,74 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(let i=0;i<7;i++){const x=-4.2+i*1.4;box(.035,.42,.035,mat('#241a3e'),x,3.12,-.4);box(.13,.13,.13,lightmat,x,2.88,-.4);point(x,2.8,-.4,i%2?'#ff238f':'#00dfff',1.15)}
  point(0,2.8,-2.8,'#ff168c',2.8);point(-3.5,2.2,1,'#00dfff',2.0);point(3.6,2.2,1,'#9b28ff',2.0);
  const hemi=new THREE.HemisphereLight('#7060c8','#07040e',.72);scene.add(hemi);const key=new THREE.DirectionalLight('#ff9acb',.85);key.position.set(-3,6,3);scene.add(key);
+ // Secondary writing table with laptop and a visibly connected hanging charger.
+ const sideTable=group(-4.05,0,-1.45,Math.PI/2);
+ box(1.35,.13,.72,mat('#35172f'),0,.78,0,sideTable);
+ for(const x of [-.52,.52])for(const z of [-.25,.25])box(.07,.76,.07,navy,x,.38,z,sideTable);
+ box(.62,.045,.42,mat('#111426'),-.08,.88,-.02,sideTable);
+ box(.58,.018,.38,glow('#111c3c'),-.08,.91,-.02,sideTable);
+ box(.38,.012,.018,cyan,-.08,.923,-.18,sideTable);
+ // Charger lead drops from laptop to a small wall socket.
+ const cableMat=mat('#d7c6df');const cable=new THREE.CatmullRomCurve3([new THREE.Vector3(.2,.91,-.12),new THREE.Vector3(.48,.75,-.12),new THREE.Vector3(.55,.45,-.12),new THREE.Vector3(.55,.2,-.12),new THREE.Vector3(.75,.16,-.12)]);
+ add(new THREE.TubeGeometry(cable,16,.018,5,false),cableMat,.0,0,0,sideTable);
+ box(.16,.2,.06,mat('#c5b8d0'),.72,.18,-.12,sideTable);box(.035,.05,.025,cyan,.72,.18,-.08,sideTable);
+ // Tall sculptural floor lamp, stepped silhouette and glowing shade.
+ const lamp=group(-4.15,0,.15);
+ cyl(.28,.09,mat('#26162f'),0,.08,0,lamp,8);box(.1,1.8,.1,mat('#7a3f82'),0,1.0,0,lamp);
+ box(.18,.12,.18,mat('#d44b9d'),0,1.85,0,lamp);
+ const shade=add(new THREE.CylinderGeometry(.24,.42,.55,8,1,true),glow('#ffb0dc'),0,2.18,0,lamp);shade.rotation.z=Math.PI;
+ point(-4.15,2.0,.15,'#ff4bb2',1.2);
+ // Large central statement rug, stepped pixel border and geometric diamond motif.
+ box(4.5,.04,3.35,mat('#100b24'),0,.045,.25);
+ box(4.25,.025,3.1,mat('#b52b79'),0,.07,.25);
+ box(4.0,.02,2.85,mat('#142a62'),0,.09,.25);
+ box(3.55,.018,2.4,mat('#24113f'),0,.105,.25);
+ for(let i=0;i<13;i++){const x=-1.8+i*.3;box(.13,.018,.13,i%2?cyan:pink,x,.12,.25);box(.13,.018,.13,i%2?pink:purple,x,.12,-.95)}
+ for(let i=0;i<7;i++){const z=-.65+i*.3;box(.13,.018,.13,cyan,-1.8,.12,z);box(.13,.018,.13,pink,1.8,.12,z)}
+ // Compact TV console, large television and simple game console/controller.
+ const media=group(3.95,0,-2.75,-Math.PI/2,'tv');
+ box(2.35,.22,.55,mat('#21142d'),0,.52,0,media);box(2.25,.07,.5,mat('#7d3b79'),0,.65,0,media);
+ for(const x of [-.85,.85])box(.09,.5,.09,navy,x,.25,0,media);
+ box(2.45,1.45,.12,mat('#171124'),0,1.82,-.4,media);box(2.32,1.32,.025,glow('#101b3c'),0,1.82,-.32,media);
+ // Colourful abstract pixel display on the TV.
+ for(let i=0;i<8;i++)box(.18,.12+(i%3)*.1,.012,[pink,cyan,purple][i%3],-.72+i*.2,1.55,-.29,media);
+ box(.42,.1,.25,mat('#11111e'),-.35,.77,.02,media);box(.16,.035,.1,cyan,-.35,.84,.02,media);
+ // Controller with unmistakable simple buttons.
+ box(.34,.09,.2,mat('#27243c'),.45,.78,.02,media);cyl(.035,.025,pink,.37,.84,.02,media,8);cyl(.025,.025,cyan,.52,.84,.02,media,8);
+ // Large vinyl library and turntable, positioned along the back-right wall.
+ const library=group(4.55,0,.15,-Math.PI/2,'posters');
+ box(1.1,2.25,.48,mat('#25152e'),0,1.12,0,library);
+ for(const y of [.42,1.15,1.88])box(1.05,.07,.5,wood,0,y,0,library);
+ for(let i=0;i<19;i++){const x=-.48+i*.052;box(.045,.62,.34,[purple,pink,cyan,blue,wood][i%5],x,.78,.02,library);box(.026,.08,.012,lightmat,x,.78,.2,library)}
+ const turntable=group(3.25,0,.75,0);
+ box(1.05,.14,.82,mat('#21172d'),0,.85,0,turntable);cyl(.31,.045,mat('#151522'),0,.95,0,turntable,16);cyl(.24,.018,mat('#3d315a'),0,.98,0,turntable,16);cyl(.035,.04,pink,0,1.0,0,turntable,8);
+ box(.06,.3,.06,mat('#d6b7d8'),.42,1.08,-.24,turntable);
+ // Recording booth door and illuminated window on the wall opposite the sofa.
+ const booth=group(4.82,0,-.55,-Math.PI/2,'door');
+ box(.13,2.35,1.18,mat('#20132d'),0,1.18,0,booth);box(.04,2.18,1.02,mat('#392047'),-.08,1.18,0,booth);
+ box(.035,.28,.035,lightmat,-.14,1.15,.42,booth);
+ box(.12,1.25,1.05,mat('#2a1b3d'),0,2.05,1.28,booth);
+ box(.035,1.13,.93,glow('#14254d'),-.08,2.05,1.28,booth);
+ for(let i=0;i<6;i++)box(.025,.08,.025,i%2?pink:cyan,-.11,1.62+i*.16,1.28,booth);
+ point(4.55,2.0,.8,'#00dfff',1.0);
+ // Refined nearfield speaker pair and smaller satellite speakers above.
+ const near=group(0,0,-2.62,0,'speakers');
+ for(const x of [-1.55,1.55]){
+  box(.38,.62,.36,mat('#090b18'),x,1.45,-.72,near);
+  cyl(.14,.045,mat('#4656a8'),x,1.42,-.52,near,12);
+  cyl(.065,.04,cyan,x,1.68,-.52,near,10);
+  box(.28,.035,.025,pink,x,1.77,-.52,near);
+  box(.27,.38,.26,mat('#111329'),x,2.05,-.72,near);
+  cyl(.095,.035,mat('#6a4e9e'),x,2.05,-.56,near,10);
+  cyl(.04,.025,pink,x,2.18,-.56,near,8);
+ }
+ // Thinner wall acoustic panels, visibly 10 cm deep with crisp framed edges.
+ for(const side of [-1,1])for(let i=0;i<5;i++){
+  const z=-2.7+i*1.25;
+  box(.1,1.65,.72,mat('#101020'),side*4.78,1.95,z);
+  box(.035,1.48,.55,mat('#262345'),side*4.72,1.95,z);
+  for(let j=0;j<4;j++)box(.018,1.25,.025,j%2?purple:blue,side*4.69,1.95,z-.19+j*.125);
+ }
  // Navigation, collisions and interaction.
  const ray=new THREE.Raycaster();ray.far=5.2;const keys={};let yaw=0,pitch=-.04,drag=null,target=null,raf=0;const velocity=new THREE.Vector2(),speed=2.55;
  const free=(x,z)=>Math.abs(x)<4.72&&Math.abs(z)<3.7&&!((x>-4.7&&x<-1.05&&z>-3.75&&z<-.95)||(x>1.3&&x<4.75&&z>-3.65&&z<-2));
