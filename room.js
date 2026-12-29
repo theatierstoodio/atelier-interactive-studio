@@ -333,6 +333,9 @@ export function startRoom(root,hint,onSelect,stateRef){
  const readSavedLayout=()=>{try{return JSON.parse(localStorage.getItem('atelier-furniture-layout')||'{}')}catch{return {}}};
  const applySavedLayout=()=>{const saved=readSavedLayout();for(const g of layoutGroups){const v=saved[g.userData.layoutId];if(v){g.position.x=(v.x??g.position.x*.78)/.78;g.position.z=(v.z??g.position.z*.78)/.78;g.rotation.y=v.rotation??g.rotation.y;g.scale.setScalar(v.scale??1)}}};
  applySavedLayout();
+ // The newly supplied calibration takes precedence over any older browser-saved layout.
+ for(const [id,g] of Object.entries(importedGroups))moveImported(g,importedLayout[id]);
+ focalStands.forEach((stand,i)=>{const v=importedLayout[i?'focalR':'focalL'];stand.position.set(v.x,0,v.z)});
  const getFurnitureLayout=()=>layoutGroups.map(g=>({id:g.userData.layoutId,name:g.userData.layoutName,panel:g.userData.panel||'decor',x:+(g.position.x*.78).toFixed(2),z:+(g.position.z*.78).toFixed(2),rotation:+g.rotation.y.toFixed(3),scale:+g.scale.x.toFixed(2)}));
  const setFurnitureLayout=(id,patch)=>{const g=layoutGroups.find(o=>o.userData.layoutId===id);if(!g)return;const x=patch.x??g.position.x*.78,z=patch.z??g.position.z*.78;g.position.x=x/.78;g.position.z=z/.78;if(patch.rotation!==undefined)g.rotation.y=patch.rotation;if(patch.scale!==undefined)g.scale.setScalar(THREE.MathUtils.clamp(patch.scale,.5,1.8));const data=Object.fromEntries(getFurnitureLayout().map(o=>[o.id,{x:o.x,z:o.z,rotation:o.rotation,scale:o.scale}]));try{localStorage.setItem('atelier-furniture-layout',JSON.stringify(data))}catch{}};
  // Main room collision bounds, leaving booth partition inaccessible.
