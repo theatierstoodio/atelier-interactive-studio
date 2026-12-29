@@ -37,16 +37,17 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(10,3.45,.22,wall,0,1.62,-4.05);box(10,3.45,.22,wall,0,1.62,4.05);box(.22,3.45,8,wall,-5.05,1.62,0);box(.22,3.45,8,wall,5.05,1.62,0);
  // Pixel-tile timber floor with visible block joints.
  for(let z=-3.6;z<3.7;z+=.8)for(let x=-4.5;x<4.8;x+=.8){box(.78,.035,.78,mat(((Math.round(x+z)*3)%2)?'#30162e':'#4a203f'),x,.015,z)}
- // Large night window and layered city silhouette.
- box(7.7,2.55,.12,mat('#080817'),0,2.05,-3.88);
- box(7.55,2.4,.035,glow('#090c28'),0,2.05,-3.79);
- for(let i=0;i<19;i++){const x=-3.65+i*.405,h=.5+(i*37%13)*.105;box(.34,h,.08,mat(i%3?'#17102f':'#24113e'),x,.86+h/2,-3.73);for(let j=0;j<Math.floor(h*5);j++)box(.045,.055,.015,glow((i+j)%3?'#ff4d9d':'#ffc45c'),x-.1+(j%3)*.1,.95+Math.floor(j/3)*.14,-3.67)}
- for(let i=0;i<11;i++){const x=-3.5+i*.7;box(.025,2.55,.09,wood,x,2.05,-3.68)}
- box(7.8,.12,.15,pink,0,.78,-3.64);box(7.8,.12,.15,pink,0,3.32,-3.64);box(.12,2.55,.15,pink,-3.85,2.05,-3.64);box(.12,2.55,.15,pink,3.85,2.05,-3.64);
+ // Window moved to the clear front wall, leaving room beside it for the booth entrance.
+ const frontWindow=group(-.85,0,3.88,0);
+ box(5.35,2.55,.12,mat('#080817'),0,2.05,0,frontWindow);
+ box(5.2,2.4,.035,glow('#090c28'),0,2.05,.09,frontWindow);
+ for(let i=0;i<14;i++){const x=-2.5+i*.385,h=.5+(i*37%13)*.105;box(.32,h,.08,mat(i%3?'#17102f':'#24113e'),x,.86+h/2,.15,frontWindow);for(let j=0;j<Math.floor(h*5);j++)box(.045,.055,.015,glow((i+j)%3?'#ff4d9d':'#ffc45c'),x-.1+(j%3)*.1,.95+Math.floor(j/3)*.14,.21,frontWindow)}
+ for(let i=0;i<11;i++){const x=-2.45+i*.49;box(.025,2.55,.09,wood,x,2.05,.22,frontWindow)}
+ box(5.4,.12,.15,pink,0,.78,.28,frontWindow);box(5.4,.12,.15,pink,0,3.32,.28,frontWindow);box(.12,2.55,.15,pink,-2.68,2.05,.28,frontWindow);box(.12,2.55,.15,pink,2.68,2.05,.28,frontWindow);
  // Distant pixel skyline layers and glowing moon.
- cyl(.48,.08,glow('#c5a6ed'),2.8,2.9,-3.58,scene,8);
+ cyl(.48,.08,glow('#c5a6ed'),1.55,2.9,3.58,scene,8);
  // Wall acoustic panels: chunky fabric blocks with pixel seams.
- for(const side of [-1,1])for(let i=0;i<6;i++){const z=-2.9+i*1.08;box(.12,1.55,.82,mat('#17152b'),side*4.82,1.9,z);box(.08,1.38,.68,fabric,side*4.74,1.9,z);for(let j=0;j<5;j++)box(.025,1.2,.035,mat(j%2?'#303b68':'#11172e'),side*4.69,1.9,z-.25+j*.125)}
+ for(const side of [-1])for(let i=0;i<6;i++){const z=-2.9+i*1.08;box(.12,1.55,.82,mat('#17152b'),side*4.82,1.9,z);box(.08,1.38,.68,fabric,side*4.74,1.9,z);for(let j=0;j<5;j++)box(.025,1.2,.035,mat(j%2?'#303b68':'#11172e'),side*4.69,1.9,z-.25+j*.125)}
  // Oversized suspended ceiling absorbers, alternating deep violet and blue.
  for(let i=0;i<5;i++){const x=-3.5+i*1.75;box(1.05,.2,5.7,mat(i%2?'#17132e':'#0d1023'),x,3.13,0);box(.08,.04,5.5,i%2?cyan:pink,x+.44,3.0,0);for(const z of [-2.5,2.5])box(.035,.24,.035,mat('#77718f'),x,3.28,z)}
  // Integrated workstation, all equipment grouped as one interactable.
@@ -121,14 +122,14 @@ export function startRoom(root,hint,onSelect,stateRef){
  const turntable=group(3.25,0,.75,0);
  box(1.05,.14,.82,mat('#21172d'),0,.85,0,turntable);cyl(.31,.045,mat('#151522'),0,.95,0,turntable,16);cyl(.24,.018,mat('#3d315a'),0,.98,0,turntable,16);cyl(.035,.04,pink,0,1.0,0,turntable,8);
  box(.06,.3,.06,mat('#d6b7d8'),.42,1.08,-.24,turntable);
- // Recording booth door and illuminated window on the wall opposite the sofa.
- const booth=group(4.82,0,-.55,-Math.PI/2,'door');
- box(.13,2.35,1.18,mat('#20132d'),0,1.18,0,booth);box(.04,2.18,1.02,mat('#392047'),-.08,1.18,0,booth);
- box(.035,.28,.035,lightmat,-.14,1.15,.42,booth);
- box(.12,1.25,1.05,mat('#2a1b3d'),0,2.05,1.28,booth);
- box(.035,1.13,.93,glow('#14254d'),-.08,2.05,1.28,booth);
- for(let i=0;i<6;i++)box(.025,.08,.025,i%2?pink:cyan,-.11,1.62+i*.16,1.28,booth);
- point(4.55,2.0,.8,'#00dfff',1.0);
+ // Recording booth entrance relocated beside the window on the clear front wall.
+ const booth=group(3.55,0,3.82,0,'door');
+ box(1.18,2.35,.13,mat('#20132d'),0,1.18,0,booth);box(1.02,2.18,.04,mat('#392047'),0,1.18,-.08,booth);
+ box(.035,.28,.035,lightmat,.42,1.15,-.14,booth);
+ box(1.05,1.25,.12,mat('#2a1b3d'),0,2.05,-1.28,booth);
+ box(.93,1.13,.035,glow('#14254d'),0,2.05,-1.2,booth);
+ for(let i=0;i<6;i++)box(.025,.08,.025,i%2?pink:cyan,-.35+i*.14,1.62,-1.17,booth);
+ point(3.2,2.0,3.25,'#00dfff',1.0);
  // Refined nearfield speaker pair and smaller satellite speakers above.
  const near=group(0,0,-2.62,0,'speakers');
  for(const x of [-1.55,1.55]){
@@ -141,7 +142,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   cyl(.04,.025,pink,x,2.18,-.56,near,8);
  }
  // Thinner wall acoustic panels, visibly 10 cm deep with crisp framed edges.
- for(const side of [-1,1])for(let i=0;i<5;i++){
+ for(const side of [-1])for(let i=0;i<5;i++){
   const z=-2.7+i*1.25;
   box(.1,1.65,.72,mat('#101020'),side*4.78,1.95,z);
   box(.035,1.48,.55,mat('#262345'),side*4.72,1.95,z);
