@@ -20,11 +20,11 @@ export function startRoom(root,hint,onSelect,stateRef){
  const mat=(color,roughness=.82,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
  const white=mat('#f0eee9'),ceilingMat=mat('#f6f4ef'),charcoal=mat('#34343b'),panelMat=mat('#45454d'),black=mat('#111116'),blackSoft=mat('#1a1a20'),walnut=mat('#49301f'),walnutLight=mat('#65452c'),woodDark=mat('#342319'),sofaMat=mat('#55545a'),glass= new THREE.MeshPhysicalMaterial({color:'#a9c5d0',metalness:.05,roughness:.08,transparent:true,opacity:.22,transmission:.25,thickness:.04}),warm=mat('#f1c98b'),purple=mat('#8c42e8'),green=mat('#70c84b');
  const glow=(c,intensity=1)=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
- let furnitureMode=false;const furnitureRoot=new THREE.Group();furnitureRoot.scale.setScalar(.78);scene.add(furnitureRoot);const add=(geometry,material,x,y,z,parent=null)=>{const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(parent||(furnitureMode?furnitureRoot:scene)).add(o);return o};
+ let furnitureMode=false;const layoutGroups=[];const furnitureRoot=new THREE.Group();furnitureRoot.scale.setScalar(.78);scene.add(furnitureRoot);const add=(geometry,material,x,y,z,parent=null)=>{const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(parent||(furnitureMode?furnitureRoot:scene)).add(o);return o};
  const box=(w,h,d,m,x,y,z,p=null)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
  const cyl=(r,h,m,x,y,z,p=null,segments=16)=>add(new THREE.CylinderGeometry(r,r,h,segments),m,x,y,z,p);
  const sphere=(r,m,x,y,z,p=null)=>add(new THREE.SphereGeometry(r,12,8),m,x,y,z,p);
- const group=(x,y,z,ry=0,panel=null)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.userData.panel=panel;(furnitureMode?furnitureRoot:scene).add(g);return g};
+ const group=(x,y,z,ry=0,panel=null)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.userData.panel=panel;g.userData.layoutId='item-'+(layoutGroups.length+1);g.userData.layoutName=panel?({computer:'Main workstation',speakers:'Studio monitor',book:'Coffee table book',calendar:'Booking laptop',posters:'Vinyl / portfolio',cv:'Personal bookshelf',tv:'Studio TV',arcade:'Arcade machine',gecko:'Terrarium',mic:'Booth microphone',door:'Door'}[panel]||panel):'Furniture item '+(layoutGroups.length+1);(furnitureMode?furnitureRoot:scene).add(g);if(furnitureMode)layoutGroups.push(g);return g};
  const point=(x,y,z,color,intensity,distance=7)=>{const l=new THREE.PointLight(color,intensity,distance,1.5);l.position.set(x,y,z);scene.add(l);return l};
  const interactive=[];
  const tag=(obj,key)=>{obj.userData.panel=key;interactive.push(obj);return obj};
@@ -286,6 +286,12 @@ export function startRoom(root,hint,onSelect,stateRef){
  const plant=group(-2.95,0,3.55,0);
  cyl(.16,.22,walnut,0,.11,0,plant,10);
  for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant);leaf.rotation.z=Math.cos(i)*.3}
+ // Apply saved floor-plan edits after every group has been constructed.
+ const readSavedLayout=()=>{try{return JSON.parse(localStorage.getItem('atelier-furniture-layout')||'{}')}catch{return {}}};
+ const applySavedLayout=()=>{const saved=readSavedLayout();for(const g of layoutGroups){const v=saved[g.userData.layoutId];if(v){g.position.x=(v.x??g.position.x*.78)/.78;g.position.z=(v.z??g.position.z*.78)/.78;g.rotation.y=v.rotation??g.rotation.y;g.scale.setScalar(v.scale??1)}}};
+ applySavedLayout();
+ const getFurnitureLayout=()=>layoutGroups.map(g=>({id:g.userData.layoutId,name:g.userData.layoutName,panel:g.userData.panel||'decor',x:+(g.position.x*.78).toFixed(2),z:+(g.position.z*.78).toFixed(2),rotation:+g.rotation.y.toFixed(3),scale:+g.scale.x.toFixed(2)}));
+ const setFurnitureLayout=(id,patch)=>{const g=layoutGroups.find(o=>o.userData.layoutId===id);if(!g)return;const x=patch.x??g.position.x*.78,z=patch.z??g.position.z*.78;g.position.x=x/.78;g.position.z=z/.78;if(patch.rotation!==undefined)g.rotation.y=patch.rotation;if(patch.scale!==undefined)g.scale.setScalar(THREE.MathUtils.clamp(patch.scale,.5,1.8));const data=Object.fromEntries(getFurnitureLayout().map(o=>[o.id,{x:o.x,z:o.z,rotation:o.rotation,scale:o.scale}]));try{localStorage.setItem('atelier-furniture-layout',JSON.stringify(data))}catch{}};
  // Main room collision bounds, leaving booth partition inaccessible.
  const ray=new THREE.Raycaster();ray.far=5.2;
  const keys={};let drag=null,target=null,raf=0;
@@ -320,6 +326,6 @@ export function startRoom(root,hint,onSelect,stateRef){
   renderer.render(scene,camera);
  };
  loop();
- return {keys,interact,setColor(c){ledMat.color.set(c);leds.forEach(o=>o.material=glow(c));stripLights.forEach(l=>l.color.set(c));try{localStorage.setItem('atelier-color',c)}catch{}},dispose(){cancelAnimationFrame(raf);observer.disconnect();removeEventListener('keydown',handleKey);removeEventListener('keyup',handleKey);renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',up);renderer.dispose();renderer.domElement.remove()}
+ return {keys,interact,getFurnitureLayout,setFurnitureLayout,setColor(c){ledMat.color.set(c);leds.forEach(o=>o.material=glow(c));stripLights.forEach(l=>l.color.set(c));try{localStorage.setItem('atelier-color',c)}catch{}},dispose(){cancelAnimationFrame(raf);observer.disconnect();removeEventListener('keydown',handleKey);removeEventListener('keyup',handleKey);renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',up);renderer.dispose();renderer.domElement.remove()}
  };
 }
