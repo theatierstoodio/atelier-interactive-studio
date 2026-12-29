@@ -402,14 +402,21 @@ export function startRoom(root,hint,onSelect,stateRef){
  };
  loop();
  const inspectionViews={
-  entrance:{position:[0,1.62,4.35],yaw:0,pitch:-.04},
-  workstation:{position:[0,1.62,-.65],yaw:0,pitch:-.04},
-  booth:{position:[0,1.62,2.4],yaw:Math.PI,pitch:-.04},
-  left:{position:[-4.25,1.62,1.1],yaw:Math.PI/2,pitch:-.04},
-  right:{position:[4.25,1.62,1.1],yaw:-Math.PI/2,pitch:-.04},
-  ceiling:{position:[0,2.48,1],yaw:0,pitch:-.62}
+  entrance:{position:[0,1.62,4.35],target:[0,1.25,-2.7]},
+  workstation:{position:[0,1.62,.35],target:[0,1.25,-2.8]},
+  booth:{position:[0,1.62,-2.15],target:[0,1.4,-4.55]},
+  leftWall:{position:[-4.25,1.62,1.1],target:[0,1.45,1.1]},
+  rightWall:{position:[4.25,1.62,1.1],target:[0,1.45,1.1]},
+  frontLeft:{position:[-4.1,1.62,4.25],target:[-1.6,1.35,1.1]},
+  frontRight:{position:[4.1,1.62,4.25],target:[1.6,1.35,1.1]},
+  rearLeft:{position:[-4.1,1.62,-2.45],target:[-1.3,1.35,-.3]},
+  rearRight:{position:[4.1,1.62,-2.45],target:[1.3,1.35,-.3]},
+  lounge:{position:[-3.4,1.62,3.8],target:[-2.2,1.0,1.8]},
+  vinyl:{position:[3.35,1.62,-.3],target:[4.2,1.1,-.4]},
+  arcade:{position:[-3.3,1.62,-.4],target:[-3.0,1.1,-.7]},
+  ceiling:{position:[0,2.48,1],target:[0,0,1]}
  };
- const inspectView=name=>{const v=inspectionViews[name];if(!v)return false;camera.position.set(...v.position);yaw=v.yaw;pitch=v.pitch;camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);return true};
+ const inspectView=name=>{const v=inspectionViews[name];if(!v)return false;camera.position.set(...v.position);const dx=v.target[0]-v.position[0],dy=v.target[1]-v.position[1],dz=v.target[2]-v.position[2];const length=Math.hypot(dx,dy,dz)||1;yaw=Math.atan2(-dx,-dz);pitch=Math.asin(THREE.MathUtils.clamp(dy/length,-1,1));camera.rotation.set(pitch,yaw,0);renderer.render(scene,camera);return true};
  return {inspectView,inspectionViews,keys,interact,getFurnitureLayout,setFurnitureLayout,setColor(c){ledMat.color.set(c);leds.forEach(o=>o.material=glow(c));stripLights.forEach(l=>l.color.set(c));try{localStorage.setItem('atelier-color',c)}catch{}},dispose(){cancelAnimationFrame(raf);observer.disconnect();removeEventListener('keydown',handleKey);removeEventListener('keyup',handleKey);renderer.domElement.removeEventListener('pointerdown',down);renderer.domElement.removeEventListener('pointermove',move);renderer.domElement.removeEventListener('pointerup',up);renderer.domElement.removeEventListener('pointercancel',up);renderer.dispose();renderer.domElement.remove()}
  };
 }
