@@ -178,12 +178,12 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.64,.16,.52,blackSoft,0,.83,-.02,chair);
 
  // Lounge area along the left wall, with sofa and tree-log coffee table.
- const sofa=group(-2.45,0,1.0,Math.PI/2);
+ const sofa=group(-2.45,0,1.0,Math.PI/2);sofa.userData.layoutName='Sofa';
  box(2.05,.34,.82,sofaMat,0,.42,0,sofa);
  box(2.05,.62,.18,sofaMat,0,.83,-.32,sofa);
  for(const x of [-.95,.95])box(.18,.55,.82,sofaMat,x,.68,0,sofa);
  for(const x of [-.58,0,.58])box(.62,.12,.58,mat('#66656c'),x,.65,.02,sofa);
- const table=group(-1.35,0,1.15,0,'book');
+ const table=group(-1.35,0,1.15,0,'book');table.userData.layoutName='Tree-log coffee table';
  cyl(.48,.28,walnutLight,0,.48,0,table,10);
  cyl(.4,.1,woodDark,0,.64,0,table,10);
  // Bark-like angular pieces around the tabletop.
@@ -218,7 +218,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  const arm=box(.018,.16,.018,mat('#c4b8a5'),.2,.11,-.08,deck);arm.rotation.z=-.25;
  tag(vinyl,'posters');
  // Lava lamp immediately beside the turntable.
- const lava=group(3.2,0,.35,0,'posters');
+ const lava=group(3.2,0,.35,0,'posters');lava.userData.layoutName='Purple lava lamp';
  cyl(.14,.08,blackSoft,0,.05,0,lava,12);
  const lavaGlass=cyl(.095,.58,glow('#4e257f'),0,.38,0,lava,12);
  cyl(.11,.06,blackSoft,0,.72,0,lava,12);
@@ -283,7 +283,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  }
  // Ceiling suspended cords and spot housing details.
  // Add a small plant and a few practical accessories.
- const plant=group(-2.95,0,3.55,0);
+ const plant=group(-2.95,0,3.55,0);plant.userData.layoutName='Studio plant';
  cyl(.16,.22,walnut,0,.11,0,plant,10);
  for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant);leaf.rotation.z=Math.cos(i)*.3}
  // Apply saved floor-plan edits after every group has been constructed.
