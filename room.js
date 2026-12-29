@@ -330,7 +330,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  // recorded for the layout data, while the separate synthesizer and second sofa are not yet modeled
  // as independent movable groups in this scene.
  const readSavedLayout=()=>{try{return JSON.parse(localStorage.getItem('atelier-furniture-layout')||'{}')}catch{return {}}};
- const readSavedLayout=()=>{try{return JSON.parse(localStorage.getItem('atelier-furniture-layout')||'{}')}catch{return {}}};
+
  const applySavedLayout=()=>{const saved=readSavedLayout();for(const g of layoutGroups){const v=saved[g.userData.layoutId];if(v){g.position.x=(v.x??g.position.x*.78)/.78;g.position.z=(v.z??g.position.z*.78)/.78;g.rotation.y=v.rotation??g.rotation.y;g.scale.setScalar(v.scale??1)}}};
  applySavedLayout();
  // The newly supplied calibration takes precedence over any older browser-saved layout.
