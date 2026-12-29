@@ -198,18 +198,20 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.42,.07,.09,blackSoft,0,1.72,-.28,chair);
  for(const x of [-.16,.16])cyl(.035,.12,black,x,1.78,-.28,chair,12);
  
- // Lounge area along the left wall, with sofa and tree-log coffee table.
- const sofa=group(-2.45,0,1.0,Math.PI/2);sofa.userData.layoutName='Sofa';
- box(2.05,.34,.82,sofaMat,0,.42,0,sofa);
- box(2.05,.62,.18,sofaMat,0,.83,-.32,sofa);
- for(const x of [-.95,.95])box(.18,.55,.82,sofaMat,x,.68,0,sofa);
- for(const x of [-.58,0,.58])box(.62,.12,.58,mat('#66656c'),x,.65,.02,sofa);
- const table=group(-1.35,0,1.15,0,'book');table.userData.layoutName='Tree-log coffee table';
- cyl(.48,.28,walnutLight,0,.48,0,table,10);
- cyl(.4,.1,woodDark,0,.64,0,table,10);
- // Bark-like angular pieces around the tabletop.
- for(let i=0;i<10;i++){const a=i*Math.PI/5;const b=box(.16,.18,.12,woodDark,Math.cos(a)*.43,.5,Math.sin(a)*.43,table);b.rotation.y=a}
- // Magical educational book on coffee table.
+ // // Lounge: two sofas form an L-shaped seating area along the left/front side, clear of the central walkway.
+  const sofa=group(-3.85,0,1.25,Math.PI/2);sofa.userData.layoutName='Main lounge sofa';
+  box(2.05,.34,.82,sofaMat,0,.42,0,sofa);box(2.05,.62,.18,sofaMat,0,.83,-.32,sofa);
+  for(const x of [-.95,.95])box(.18,.55,.82,sofaMat,x,.68,0,sofa);
+  for(const x of [-.58,0,.58])box(.58,.12,.58,mat('#66656c'),x,.66,.02,sofa);
+  const sofa2=group(-2.75,0,3.55,0);sofa2.userData.layoutName='Lounge sofa';
+  box(1.82,.20,.78,blackSoft,0,.25,0,sofa2);box(1.78,.30,.72,sofaMat,0,.48,.02,sofa2);
+  box(1.78,.60,.20,sofaMat,0,.82,-.29,sofa2);
+  for(const x of [-.79,.79])box(.22,.48,.78,sofaMat,x,.64,.02,sofa2);
+  for(const x of [-.43,.43]){box(.78,.12,.57,mat('#66636a'),x,.67,.06,sofa2);box(.70,.025,.50,mat('#706d74'),x,.74,.06,sofa2)}
+  const table=group(-2.55,0,2.25,0,'book');table.userData.layoutName='Tree-log coffee table';
+  cyl(.48,.28,walnutLight,0,.48,0,table,10);cyl(.4,.1,woodDark,0,.64,0,table,10);
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;const b=box(.16,.18,.12,woodDark,Math.cos(a)*.43,.5,Math.sin(a)*.43,table);b.rotation.y=a}
+  Magical educational book on coffee table.
  const book=group(-1.35,.72,1.15,0,'book');
  box(.48,.07,.34,mat('#322044'),0,0,0,book);
  box(.225,.018,.3,mat('#e3d3a9'),-.115,.045,0,book);
@@ -223,29 +225,18 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.32,.18,.012,glow('#161a2a'),0,.12,-.1,laptop);
  box(.24,.012,.012,glow('#8b35e8'),0,.12,-.087,laptop);
  tag(laptop,'calendar');
- // Vinyl cabinet and turntable on the right side.
- const vinyl=group(2.75,0,.35,-Math.PI/2,'posters');
- box(.62,1.5,.42,walnut,0,.78,0,vinyl);
- box(.68,.09,.48,walnutLight,0,1.55,0,vinyl);
- box(.68,.08,.48,walnutLight,0,.08,0,vinyl);
- for(const y of [.43,.85,1.25])box(.62,.035,.43,woodDark,0,y,0,vinyl);
- for(let i=0;i<15;i++){const x=-.27+i*.038;box(.028,.34,.31,[mat('#342a4b'),mat('#743b5a'),mat('#344e58'),mat('#a18b68')][i%4],x,.64,.02,vinyl)}
- // Turntable and record on top of cabinet.
- const deck=group(2.75,1.62,.35,-Math.PI/2,'posters');
- box(.58,.08,.38,blackSoft,0,0,0,deck);
- cyl(.15,.018,mat('#2d2d33'),-.05,.055,0,deck,20);
- cyl(.12,.012,black,.0,.07,0,deck,20);
- cyl(.018,.02,glow('#d6b37a'),.0,.085,0,deck,10);
- const arm=box(.018,.16,.018,mat('#c4b8a5'),.2,.11,-.08,deck);arm.rotation.z=-.25;
- tag(vinyl,'posters');
- // Lava lamp immediately beside the turntable.
- const lava=group(3.2,0,.35,0,'posters');lava.userData.layoutName='Purple lava lamp';
- cyl(.14,.08,blackSoft,0,.05,0,lava,12);
- const lavaGlass=cyl(.095,.58,glow('#4e257f'),0,.38,0,lava,12);
- cyl(.11,.06,blackSoft,0,.72,0,lava,12);
- sphere(.07,glow('#a64cf0'),0,.34,0,lava);
- point(3.2,.8,.35,'#9b4be8',.55,2);
- // Wall-mounted walnut personal bookshelf near entrance.
+ // // Vinyl cabinet, records, turntable and lava lamp are parented together so nothing floats.
+  const vinyl=group(4.55,0,-.35,-Math.PI/2,'posters');vinyl.userData.layoutName='Vinyl record cabinet';
+  box(.72,1.52,.48,walnut,0,.78,0,vinyl);box(.78,.09,.54,walnutLight,0,1.55,0,vinyl);box(.78,.08,.54,walnutLight,0,.08,0,vinyl);
+  for(const y of [.43,.85,1.25])box(.72,.035,.49,woodDark,0,y,0,vinyl);
+  for(let i=0;i<15;i++){const x=-.31+i*.044;box(.032,.34,.34,[mat('#342a4b'),mat('#743b5a'),mat('#344e58'),mat('#a18b68')][i%4],x,.64,.02,vinyl)}
+  const deck=group(0,1.62,0,0,'posters');deck.userData.layoutName='Turntable';
+  box(.62,.08,.42,blackSoft,0,0,0,deck);cyl(.15,.018,mat('#2d2d33'),-.05,.055,0,deck,20);cyl(.12,.012,black,0,.07,0,deck,20);cyl(.018,.02,glow('#d6b37a'),0,.085,0,deck,10);
+  const arm=box(.018,.16,.018,mat('#c4b8a5'),.2,.11,-.08,deck);arm.rotation.z=-.25;
+  tag(vinyl,'posters');
+  const lava=group(.56,.05,0,0,'posters');lava.userData.layoutName='Purple lava lamp';
+  cyl(.14,.08,blackSoft,0,.05,0,lava,12);cyl(.095,.58,glow('#4e257f'),0,.38,0,lava,12);cyl(.11,.06,blackSoft,0,.72,0,lava,12);sphere(.07,glow('#a64cf0'),0,.34,0,lava);
+  Wall-mounted walnut personal bookshelf near entrance.
  const cv=group(2.65,0,3.75,Math.PI,'cv');
  box(1.25,.12,.28,walnut,0,1.25,0,cv);
  box(1.25,.12,.28,walnut,0,.42,0,cv);
@@ -292,17 +283,13 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(1.0,.08,.48,black,.1,.78,-4.55);
  box(.08,.72,.08,black,-.28,.36,-4.55);box(.08,.72,.08,black,.48,.36,-4.55);
  cyl(.22,.08,black,.1,.45,-4.45,scene,12);
- // Wall artwork, Atelier logo above sofa and framed release prints.
- const logo=group(-2.45,0,2.55,0,'posters');
- box(1.45,.62,.05,blackSoft,0,2.0,0,logo);
- box(1.28,.45,.02,glow('#241334'),0,2.0,.035,logo);
- // Block-built wordmark impression, readable as ATELIER.
- for(let i=0;i<7;i++)box(.075,.28,.018,glow('#b27aee'),-.43+i*.14,2.0,.05,logo);
- tag(logo,'posters');
- for(const [x,z,accent] of [[-3.42,.15,'#a65ce7'],[3.42,1.15,'#d7ad78'],[-3.42,3.0,'#5aaec0']]){
-  const frame=box(.05,.72,.58,walnut,x,1.85,z);box(.025,.62,.48,glow(accent),x+(x<0?.035:-.035),1.85,z);
- }
- // Ceiling suspended cords and spot housing details.
+ // // Wall-mounted artwork, with frames placed directly against the room perimeter.
+  const logo=group(0,0,4.76,0,'posters');logo.userData.layoutName='Atelier wall logo';
+  box(1.75,.72,.07,blackSoft,0,2.0,0,logo);box(1.58,.55,.025,glow('#241334'),0,2.0,.045,logo);
+  for(let i=0;i<7;i++)box(.085,.34,.02,glow('#b27aee'),-.48+i*.16,2.0,.07,logo);tag(logo,'posters');
+  const wallFrames=[{x:-4.76,z:-1.9,rot:0,color:'#a65ce7'},{x:-4.76,z:.1,rot:0,color:'#5aaec0'},{x:-4.76,z:2.1,rot:0,color:'#d7ad78'},{x:4.76,z:-2.35,rot:Math.PI,color:'#5aaec0'},{x:4.76,z:1.55,rot:Math.PI,color:'#a65ce7'},{x:1.9,z:4.76,rot:0,color:'#d7ad78'}];
+  for(const f of wallFrames){const frame=group(f.x,0,f.z,f.rot,'posters');frame.userData.layoutName='Framed artist release';box(.82,.92,.07,walnut,0,1.85,0,frame);box(.70,.80,.025,blackSoft,0,1.85,.05,frame);box(.62,.72,.018,glow(f.color),0,1.85,.07,frame);box(.46,.045,.02,mat('#d6c6a5'),0,1.48,.09,frame)}
+  Ceiling suspended cords and spot housing details.
  // Add a small plant and a few practical accessories.
  const plant=group(-2.95,0,3.55,0);plant.userData.layoutName='Studio plant';
  cyl(.16,.22,walnut,0,.11,0,plant,10);
@@ -352,12 +339,12 @@ export function startRoom(root,hint,onSelect,stateRef){
   midi:{x:1.6165816453931579,z:-0.532147996548436,rotation:Math.PI/2},
   synth:{x:-1.46040106900581,z:-0.7740780478092527,rotation:Math.PI*1.5},
   mic:{x:0,z:-4,rotation:0},
-  sofa:{x:-4.642125785126591,z:2.968829329164292,rotation:Math.PI/2},
-  coffee:{x:-3.5463070689588454,z:3.0085581981751957,rotation:Math.PI/2},
-  laptop:{x:-3.5463072756690215,z:3.181405923552955,rotation:Math.PI/2},
-  guide:{x:-3.5254656188059297,z:2.712667943749696,rotation:Math.PI/2},
+  sofa:{x:-3.85,z:1.25,rotation:Math.PI/2},
+  coffee:{x:-2.55,z:2.25,rotation:0},
+  laptop:{x:-2.25,z:2.25,rotation:0},
+  guide:{x:-2.75,z:2.25,rotation:0},
   tv:{x:4.7,z:2.8356134843827983,rotation:0},
-  vinyl:{x:4.573310111236534,z:-0.18121675893657702,rotation:Math.PI/2},
+  vinyl:{x:4.55,z:-0.35,rotation:-Math.PI/2},
   arcade:{x:-4.492054091836205,z:1.493826096217138,rotation:0},
   cv:{x:3.012961389515726,z:4.7,rotation:0},
   rack:{x:4.527224226300348,z:-1.7980461754152477,rotation:0},
