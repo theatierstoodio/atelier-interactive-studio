@@ -133,7 +133,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  // Furniture and equipment are scaled down together so the larger room reads spacious, not empty.
  furnitureMode=true;
  // Workstation at the centre, facing the booth window.
- const desk=group(0,0,.65,0,'computer');
+ const desk=group(0,0,-1.45,0,'computer');
  box(2.65,.12,1.12,black,0,.78,0,desk);
  box(2.55,.045,1.02,mat('#24242b'),0,.86,0,desk);
  for(const x of [-1.12,1.12])box(.12,.75,.9,blackSoft,x,.38,0,desk);
@@ -170,7 +170,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   box(.12,.8,.03,mat('#5a3024'),-.31,1.72,.02,focal);
  }
  // Listening chair.
- const chair=group(0,0,2.05,Math.PI,'computer');
+ const chair=group(0,0,.25,Math.PI,'computer');
  cyl(.34,.12,black,0,.48,0,chair,16);
  for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const leg=box(.06,.42,.06,black,Math.cos(a)*.23,.22,Math.sin(a)*.23,chair);leg.rotation.z=Math.cos(a)*.35}
  box(.66,.72,.18,blackSoft,0,1.02,-.25,chair);
