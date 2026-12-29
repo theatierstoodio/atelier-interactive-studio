@@ -143,8 +143,9 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(let i=0;i<8;i++){box(.1,.07+(i%3)*.06,.012,[glow('#9c48e8'),glow('#5dc4d5'),glow('#f0a36d')][i%3],-.66+i*.16,1.37,-.32,desk)}
  box(.62,.42,.035,blackSoft,-.1,1.07,-.32,desk);
  // Compact nearfield solo pair on desk.
+ const soloGroups=[];
  for(const x of [-.98,.98]){
-  const sp=group(x,0,-.18,0,'speakers');
+  const sp=group(x,0,-.18,0,'speakers');soloGroups.push(sp);
   box(.34,.48,.3,black,0,1.18,0,sp);
   cyl(.105,.035,mat('#34343a'),0,1.18,.16,sp,16);
   cyl(.052,.026,mat('#aeb0b6'),0,1.37,.16,sp,12);
@@ -155,11 +156,13 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(let i=0;i<24;i++)box(.035,.018,.22,i%3?mat('#e6e1d9'):black,-.56+i*.048,.985,.34,desk);
  for(let i=0;i<10;i++){cyl(.026,.045,glow(i%2?'#8b35e8':'#e6a8ca'),-.48+i*.105,1.0,-.12,desk,8)}
  // Two rear speaker stands with sideways Focal Trio6-inspired monitors.
+ const focalGroups=[],focalStands=[];
  for(const x of [-2.05,2.05]){
-  cyl(.18,.08,black,x, .05,-1.45,scene,12);
-  cyl(.055,1.15,black,x,.64,-1.45,scene,10);
-  box(.48,.07,.42,black,x,1.25,-1.45);
-  const focal=group(x,0,-1.45,Math.PI/2,'speakers');
+  const stand=new THREE.Group();scene.add(stand);focalStands.push(stand);
+  cyl(.18,.08,black,0,.05,0,stand,12);
+  cyl(.055,1.15,black,0,.64,0,stand,10);
+  box(.48,.07,.42,black,0,1.25,0,stand);
+  const focal=group(x,0,-1.45,Math.PI/2,'speakers');focalGroups.push(focal);
   box(.58,.78,.42,blackSoft,0,1.72,0,focal);
   box(.54,.74,.025,mat('#17171c'),0,1.72,.22,focal);
   // Three visible drivers, in a sideways orientation.
@@ -286,7 +289,47 @@ export function startRoom(root,hint,onSelect,stateRef){
  const plant=group(-2.95,0,3.55,0);plant.userData.layoutName='Studio plant';
  cyl(.16,.22,walnut,0,.11,0,plant,10);
  for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant);leaf.rotation.z=Math.cos(i)*.3}
- // Apply saved floor-plan edits after every group has been constructed.
+ // Apply the user's latest in-chat calibration to the corresponding 3D objects.
+ const importedLayout={
+  desk:{x:0.12276972122569543,z:-1.996437110330647,rotation:0},
+  chair:{x:-0.050149955830169596,z:-0.788165892027172,rotation:0},
+  focalL:{x:-1.7378469961042575,z:-2.6321023218679196,rotation:Math.PI/2},
+  focalR:{x:1.8313072814569065,z:-2.6757388400483273,rotation:Math.PI/2},
+  soloL:{x:-0.8792103803566462,z:-2.3613062363302557,rotation:0},
+  soloR:{x:1.1123749114040185,z:-2.37172690972917,rotation:0},
+  midi:{x:1.6165816453931579,z:-0.532147996548436,rotation:Math.PI/2},
+  synth:{x:-1.46040106900581,z:-0.7740780478092527,rotation:Math.PI*1.5},
+  mic:{x:0,z:-4,rotation:0},
+  sofa:{x:-4.642125785126591,z:2.968829329164292,rotation:Math.PI/2},
+  coffee:{x:-3.5463070689588454,z:3.0085581981751957,rotation:Math.PI/2},
+  laptop:{x:-3.5463072756690215,z:3.181405923552955,rotation:Math.PI/2},
+  guide:{x:-3.5254656188059297,z:2.712667943749696,rotation:Math.PI/2},
+  tv:{x:4.7,z:2.8356134843827983,rotation:Math.PI/2},
+  vinyl:{x:4.573310111236534,z:-0.18121675893657702,rotation:Math.PI/2},
+  arcade:{x:-4.492054091836205,z:1.493826096217138,rotation:0},
+  cv:{x:3.012961389515726,z:4.7,rotation:0},
+  rack:{x:4.527224226300348,z:-1.7980461754152477,rotation:0},
+  guitar:{x:3.6626938073269333,z:-2.664777776638575,rotation:0},
+  plant1:{x:-1.2731666213006734,z:4.5229908018932665,rotation:0},
+  plant2:{x:4.568906919896003,z:1.2312102930422677,rotation:0},
+  plant3:{x:4.387521220866681,z:4.618730687068245,rotation:0},
+  wallDisplay:{x:-4.7,z:-0.1980461754152477,rotation:Math.PI/2},
+  mainDoor:{x:-0.06057062922908357,z:4.7,rotation:0}
+ };
+ const moveImported=(g,v)=>{if(!g||!v)return;g.position.x=v.x/.78;g.position.z=v.z/.78;g.rotation.y=v.rotation};
+ // Stable references let the imported coordinates survive changes to group creation order.
+ const importedGroups={desk,chair,sofa,coffee:table,laptop,guide:book,tv,vinyl,arcade,cv,mic,plant1:plant};
+ importedGroups.soloL=soloGroups[0];importedGroups.soloR=soloGroups[1];
+ importedGroups.focalL=focalGroups[0];importedGroups.focalR=focalGroups[1];
+ importedGroups.mainDoor=entrance;
+ // These three positions refer to scene-level details rather than movable furniture groups.
+ for(const [id,g] of Object.entries(importedGroups))moveImported(g,importedLayout[id]);
+ // Keep the Focal monitor stands attached to their corresponding monitor positions.
+ focalStands.forEach((stand,i)=>{const v=importedLayout[i?'focalR':'focalL'];stand.position.set(v.x,0,v.z)});
+ // The imported MIDI keyboard remains part of the workstation desk model. Its requested position is
+ // recorded for the layout data, while the separate synthesizer and second sofa are not yet modeled
+ // as independent movable groups in this scene.
+ const readSavedLayout=()=>{try{return JSON.parse(localStorage.getItem('atelier-furniture-layout')||'{}')}catch{return {}}};
  const readSavedLayout=()=>{try{return JSON.parse(localStorage.getItem('atelier-furniture-layout')||'{}')}catch{return {}}};
  const applySavedLayout=()=>{const saved=readSavedLayout();for(const g of layoutGroups){const v=saved[g.userData.layoutId];if(v){g.position.x=(v.x??g.position.x*.78)/.78;g.position.z=(v.z??g.position.z*.78)/.78;g.rotation.y=v.rotation??g.rotation.y;g.scale.setScalar(v.scale??1)}}};
  applySavedLayout();
