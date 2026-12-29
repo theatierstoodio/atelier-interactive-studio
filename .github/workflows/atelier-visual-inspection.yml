@@ -50,7 +50,7 @@ jobs:
           await page.evaluate(() => { const intro=document.querySelector('.tv button:nth-of-type(2)'); if(intro) intro.click(); });
           await page.waitForTimeout(1800);
           await page.waitForFunction(() => typeof window.__atelierRoom?.current?.inspectView === 'function', null, {timeout:20000});
-          const views=['entrance','workstation','booth','left','right','ceiling'];
+          const views=['entrance','workstation','booth','leftWall','rightWall','frontLeft','frontRight','rearLeft','rearRight','lounge','vinyl','arcade','ceiling'];
           for (const view of views) {
             await page.evaluate(v => window.__atelierRoom.current.inspectView(v),view);
             await page.waitForTimeout(700);
