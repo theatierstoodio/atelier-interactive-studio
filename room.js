@@ -134,7 +134,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  const names={calendar:'Calendar',tv:'TV screen',computer:'Studio computer',speakers:'Music',posters:'Artwork',door:'Studio door'};
  const el=ren.domElement;
  el.onpointerdown=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
- el.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.005;pitch=Math.max(-.7,Math.min(.6,pitch+(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]};
+ el.onpointermove=e=>{if(!drag)return;yaw-=(e.clientX-drag[0])*.005;pitch=Math.max(-.7,Math.min(.6,pitch-(e.clientY-drag[1])*.004));drag=[e.clientX,e.clientY]};
  el.onpointerup=el.onpointercancel=()=>drag=null;
  const interact=()=>target&&onSelect(target);
  const key=e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase(),on=e.type==='keydown';if(/^(arrow|[wasd]$)/.test(k)){keys[k]=on;e.preventDefault()}else if(on&&(k==='enter'||k===' ')&&e.target.tagName!=='BUTTON'){e.preventDefault();interact()}};
