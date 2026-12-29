@@ -6,9 +6,12 @@ export function startRoom(root,hint,onSelect,stateRef){
  let accent=new THREE.Color(localStorage.getItem('atelier-color')||'#2ed3dd');
  const scene=new THREE.Scene(); scene.background=new THREE.Color('#06080b');
  const cam=new THREE.PerspectiveCamera(65,1,.1,40); cam.rotation.order='YXZ'; cam.position.set(0,1.6,3);
- const ren=new THREE.WebGLRenderer(); root.appendChild(ren.domElement);
+ const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ root.appendChild(ren.domElement);
  ren.domElement.style.cssText='width:100%;height:100%;image-rendering:pixelated;touch-action:none';
- ren.shadowMap.enabled=true; ren.toneMapping=THREE.ACESFilmicToneMapping;
+ ren.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.12;
 
  // pixel textures
  const canvas=(w,h,draw,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h,0);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return {t,redraw:n=>{draw(g,w,h,n);t.needsUpdate=true}}};
@@ -239,10 +242,55 @@ export function startRoom(root,hint,onSelect,stateRef){
  const shade=add(new THREE.ConeGeometry(.18,.16,16,1,true),warm,0,.55,0,taskLamp);shade.rotation.x=PI;
  light('#e7c58d',1.1,1.8,1.72,.62,-2.78);
 
- // lights
- const amb=new THREE.HemisphereLight('#cfd8e6','#1a1410',1.7);scene.add(amb);
- const sun=new THREE.DirectionalLight('#dfe6ff',.8);sun.position.set(1,5,3);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6});scene.add(sun);
- light(null,6,5,0,2.6,-2.6);light(null,5,5,2.9,2,-2.4);light(null,4,4.5,-3.8,2.6,0);
+ // LIGHTING PASS // softer fill, sharper contact shadows and layered practical LEDs
+ const amb=new THREE.HemisphereLight('#b9c9df','#17131a',1.05);scene.add(amb);
+ const sun=new THREE.DirectionalLight('#d9e5ff',1.05);
+ sun.position.set(-2.5,5.8,4.2);sun.castShadow=true;
+ sun.shadow.mapSize.set(2048,2048);
+ sun.shadow.camera.left=-6;sun.shadow.camera.right=6;sun.shadow.camera.top=5;sun.shadow.camera.bottom=-5;
+ sun.shadow.camera.near=.5;sun.shadow.camera.far=18;
+ sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;sun.shadow.radius=4;
+ sun.target.position.set(0,1,0);scene.add(sun,sun.target);
+ light(null,3.8,5.5,0,2.55,-2.55);light(null,3.2,5,2.9,2,-2.35);light(null,2.8,4.5,-3.8,2.5,0);
+ // LED tape helper: luminous diffuser plus a subtle reflected glow.
+ const ledTape=(parent,x,y,z,w,axis='x',color=accent)=>{
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:color,emissiveIntensity:2.1,roughness:.28});
+  const geo=axis==='x'?new THREE.BoxGeometry(w,.018,.025):new THREE.BoxGeometry(.025,.018,w);
+  const strip=add(geo,mat,x,y,z,parent);
+  const capMat=new THREE.MeshStandardMaterial({color:color,emissive:color,emissiveIntensity:2.8});
+  const count=Math.max(2,Math.floor(w/.16));
+  for(let i=0;i<=count;i++){
+   const p=i/count-.5;
+   if(axis==='x')box(.018,.021,.032,capMat,x+p*w,y,z,parent,.003);
+   else box(.032,.021,.018,capMat,x,y,z+p*w,parent,.003);
+  }
+  return strip;
+ };
+ // Continuous ceiling perimeter accents and suspended acoustic-cloud edge lights.
+ ledTape(scene,0,2.91,-3.38,7.9,'x');ledTape(scene,0,2.91,3.38,7.9,'x');
+ ledTape(scene,-4.38,2.91,0,6.45,'z');ledTape(scene,4.38,2.91,0,6.45,'z');
+ for(const [x,z,w,d] of [[-2.1,-.8,1.45,.82],[0,-.8,1.45,.82],[2.1,-.8,1.45,.82],[-1.05,1.15,1.45,.82],[1.05,1.15,1.45,.82]]){
+  ledTape(scene,x,2.765,z,w-.16,'x');
+  ledTape(scene,x,2.765,z,d-.12,'z');
+ }
+ // Warm under-desk task glow, cool equipment shelf strips and booth status lighting.
+ ledTape(scene,2.85,.72,-2.95,1.95,'x',new THREE.Color('#77cde8'));
+ ledTape(scene,4.39,.18,-1.2,1.02,'z',new THREE.Color('#42bfe1'));
+ ledTape(booth,0,.18,.13,1.9,'x',new THREE.Color('#4abbd5'));
+ ledTape(sofa,0,.09,.43,1.8,'x',new THREE.Color('#79b8c8'));
+ // Separate low-intensity sources create pools of light instead of washing out the room.
+ const spot=(color,intensity,distance,x,y,z,tx,ty,tz)=>{
+  const s=new THREE.SpotLight(color,intensity,distance,Math.PI/5,.55,1.5);
+  s.position.set(x,y,z);s.target.position.set(tx,ty,tz);s.castShadow=true;
+  s.shadow.mapSize.set(1024,1024);s.shadow.bias=-.0002;s.shadow.normalBias=.02;
+  scene.add(s,s.target);return s;
+ };
+ spot('#d8e8ff',34,8,2.5,2.75,-1.65,2.8,.7,-2.8);
+ spot('#c8e8ff',24,7,-.5,2.65,-1.9,0,1,-3.1);
+ // Colored bounce lights are restrained and remain subordinate to the warm practical lamps.
+ light('#36b9df',1.35,3.2,0,2.45,-1.4);
+ light('#398fc4',1.05,3,3.7,1.65,-1.5);
+ light('#397fbd',.85,3.2,-2.9,1.8,.25);
 
  // movement, aiming
  const solid=[[-4.6,-3.4,-1.5,1.5],[-3,-2.2,-.65,.65],[1.3,4.5,-3.6,-2.4],[3.7,4.6,-1.6,-.8],[3.9,4.6,-.25,1.45]];
