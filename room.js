@@ -289,6 +289,27 @@ export function startRoom(root,hint,onSelect,stateRef){
  const plant=group(-2.95,0,3.55,0);plant.userData.layoutName='Studio plant';
  cyl(.16,.22,walnut,0,.11,0,plant,10);
  for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant);leaf.rotation.z=Math.cos(i)*.3}
+ // Additional calibrated pieces that were previously recorded but never built.
+ const sofa2=group(-.95,0,3.25,0);sofa2.userData.layoutName='Second lounge sofa';
+ box(1.75,.34,.78,sofaMat,0,.42,0,sofa2);
+ box(1.75,.62,.18,sofaMat,0,.83,-.30,sofa2);
+ for(const x of [-.80,.80])box(.16,.55,.78,sofaMat,x,.68,0,sofa2);
+ for(const x of [-.48,0,.48])box(.52,.12,.55,mat('#66656c'),x,.65,.02,sofa2);
+ const synth=group(-1.45,0,-.77,Math.PI*1.5,'computer');synth.userData.layoutName='Analog synthesizer';
+ box(1.15,.16,.55,blackSoft,0,.88,0,synth);
+ for(let i=0;i<18;i++)box(.045,.025,.32,i%3?mat('#ddd8ce'):black,-.48+i*.056,.975,.02,synth);
+ for(let i=0;i<8;i++){cyl(.035,.05,mat('#b9a58a'),-.42+i*.12,1.02,-.20,synth,10);cyl(.025,.04,purple,-.42+i*.12,1.02,.22,synth,10)}
+ const rack=group(4.53,0,-1.80,0);rack.userData.layoutName='Studio equipment rack';
+ box(.62,1.42,.58,blackSoft,0,.72,0,rack);
+ for(let i=0;i<5;i++){box(.53,.19,.035,black,0,.22+i*.24,.31,rack);for(let j=0;j<4;j++)cyl(.018,.018,[purple,green,warm][j%3],-.18+j*.12,.22+i*.24,.34,rack,8)}
+ const guitar=group(3.66,0,-2.66,0);guitar.userData.layoutName='Electric guitar';
+ const body=sphere(.27,walnutLight,0,.55,0,guitar);body.scale.set(.78,1.15,.28);
+ box(.10,.82,.09,woodDark,0,1.18,0,guitar);box(.18,.20,.11,black,0,1.60,0,guitar);
+ for(let i=0;i<4;i++)box(.008,.94,.008,mat('#c9c4bb'),-.03+i*.02,1.15,.055,guitar);
+ const plant2=group(4.57,0,1.23,0);plant2.userData.layoutName='Studio plant';
+ cyl(.16,.22,walnut,0,.11,0,plant2,10);for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant2);leaf.rotation.z=Math.cos(i)*.3}
+ const plant3=group(4.39,0,4.62,0);plant3.userData.layoutName='Studio plant';
+ cyl(.16,.22,walnut,0,.11,0,plant3,10);for(let i=0;i<6;i++){const leaf=box(.06,.3,.06,mat('#416d49'),Math.cos(i)*.12,.38,Math.sin(i)*.12,plant3);leaf.rotation.z=Math.cos(i)*.3}
  // Apply the user's latest in-chat calibration to the corresponding 3D objects.
  const importedLayout={
   desk:{x:0.12276972122569543,z:-1.996437110330647,rotation:0},
@@ -318,7 +339,7 @@ export function startRoom(root,hint,onSelect,stateRef){
  };
  const moveImported=(g,v)=>{if(!g||!v)return;g.position.x=v.x/.78;g.position.z=v.z/.78;g.rotation.y=v.rotation};
  // Stable references let the imported coordinates survive changes to group creation order.
- const importedGroups={desk,chair,sofa,coffee:table,laptop,guide:book,tv,vinyl,arcade,cv,mic,plant1:plant};
+ const importedGroups={desk,chair,sofa,sofa2,coffee:table,laptop,guide:book,tv,vinyl,arcade,cv,mic,plant1:plant,plant2,plant3,synth,rack,guitar,boothDoor};
  importedGroups.soloL=soloGroups[0];importedGroups.soloR=soloGroups[1];
  importedGroups.focalL=focalGroups[0];importedGroups.focalR=focalGroups[1];
  importedGroups.mainDoor=entrance;
