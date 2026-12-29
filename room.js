@@ -47,7 +47,8 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.14,H,2,white,-3.5,H/2,-3.5);
  box(.14,H,2,white,3.5,H/2,-3.5);
  // Booth partition with clear viewing window and separate door.
- box(.08,H,.16,white,-3.46,H/2,partition);\n box(1.4,H,.16,white,-1.75,H/2,partition);
+ box(.08,H,.16,white,-3.46,H/2,partition);
+ box(1.4,H,.16,white,-1.75,H/2,partition);
  box(2.15,H,.16,white,2.425,H/2,partition);
  box(1.15,.62,.16,white,-1.875,2.39,partition);
  box(1.15,.5,.16,white,-1.875,.25,partition);
@@ -61,8 +62,8 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(const x of [-1.02,1.02])box(.045,1.42,.06,charcoal,x,1.62,partition-.11);
  for(const y of [.91,2.33])box(2.1,.045,.06,charcoal,0,y,partition-.11);
  // Main entrance opening is centred on the front wall.
- box(1.12,H,.16,white,-1.94,H/2,front);
- box(1.12,H,.16,white,1.94,H/2,front);
+ box(2.96,H,.16,white,-2.02,H/2,front);
+ box(2.96,H,.16,white,2.02,H/2,front);
  box(2.76,.42,.16,white,0,H-.21,front);
  const entrance=group(0,0,front,Math.PI,'door');
  box(1.08,2.25,.1,walnut,0,1.125,0,entrance);
@@ -185,6 +186,13 @@ export function startRoom(root,hint,onSelect,stateRef){
  box(.225,.018,.3,mat('#e3d3a9'),.115,.045,0,book);
  box(.018,.055,.32,glow('#b47bf1'),0,.05,0,book);
  tag(book,'book');
+ // Laptop sits beside the field guide on the tree-log coffee table and opens the booking portal.
+ const laptop=group(-1.08,.67,1.15,0,'calendar');
+ box(.38,.025,.27,black,0,0,0,laptop);
+ box(.36,.22,.018,blackSoft,0,.12,-.115,laptop);
+ box(.32,.18,.012,glow('#161a2a'),0,.12,-.1,laptop);
+ box(.24,.012,.012,glow('#8b35e8'),0,.12,-.087,laptop);
+ tag(laptop,'calendar');
  // Vinyl cabinet and turntable on the right side.
  const vinyl=group(2.75,0,.35,-Math.PI/2,'posters');
  box(.62,1.5,.42,walnut,0,.78,0,vinyl);
