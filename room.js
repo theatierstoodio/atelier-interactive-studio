@@ -11,14 +11,14 @@ export function startRoom(root,hint,onSelect,stateRef){
  const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.toneMapping=THREE.ACESFilmicToneMapping;
- renderer.toneMappingExposure=1.6;
+ renderer.toneMappingExposure=1.05;
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.domElement.style.cssText='display:block;width:100%;height:100%;touch-action:none;outline:none;image-rendering:pixelated;image-rendering:crisp-edges';
  root.appendChild(renderer.domElement);
 
  const mat=(color,roughness=.82,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
- const white=mat('#3d4c60'),ceilingMat=mat('#1c2430'),charcoal=mat('#34343b'),panelMat=mat('#45454d'),black=mat('#111116'),blackSoft=mat('#1a1a20'),walnut=mat('#49301f'),walnutLight=mat('#65452c'),woodDark=mat('#342319'),sofaMat=mat('#55545a'),glass= new THREE.MeshPhysicalMaterial({color:'#a9c5d0',metalness:.05,roughness:.08,transparent:true,opacity:.22,transmission:.25,thickness:.04}),warm=mat('#f1c98b'),purple=mat('#8c42e8'),green=mat('#70c84b');
+ const white=mat('#f0eee9'),ceilingMat=mat('#f6f4ef'),charcoal=mat('#34343b'),panelMat=mat('#45454d'),black=mat('#111116'),blackSoft=mat('#1a1a20'),walnut=mat('#49301f'),walnutLight=mat('#65452c'),woodDark=mat('#342319'),sofaMat=mat('#55545a'),glass= new THREE.MeshPhysicalMaterial({color:'#a9c5d0',metalness:.05,roughness:.08,transparent:true,opacity:.22,transmission:.25,thickness:.04}),warm=mat('#f1c98b'),purple=mat('#8c42e8'),green=mat('#70c84b');
  const glow=(c,intensity=1)=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
  let furnitureMode=false;const layoutGroups=[];const furnitureRoot=new THREE.Group();furnitureRoot.scale.setScalar(.78);scene.add(furnitureRoot);const add=(geometry,material,x,y,z,parent=null)=>{const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;(parent||(furnitureMode?furnitureRoot:scene)).add(o);return o};
  const box=(w,h,d,m,x,y,z,p=null)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
@@ -95,7 +95,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   for(const sx of [-.58,.58])for(const sz of [-.58,.58])box(.025,.25,.025,mat('#77777c'),x+sx,2.72,z+sz);
  }
  // Ceiling perimeter LED strips in both spaces, purple by default.
- const ledMat=glow('#2ed3ff');
+ const ledMat=glow('#8b35e8');
  const leds=[];
  const addLed=(w,d,y,z0,x0=0)=>{const a=box(w,.035,d,ledMat,x0,y,z0);leds.push(a);return a};
  // Main room perimeter.
@@ -104,13 +104,13 @@ export function startRoom(root,hint,onSelect,stateRef){
  // Booth perimeter.
  for(const [x,z,w,d] of [[0,-4.68,9.5,.045],[0,-3.32,9.5,.045],[-4.65,-4,.045,1.35],[4.65,-4,.045,1.35]]){const a=box(w,.035,d,ledMat,x,2.655,z);leds.push(a)}
  const stripLights=[];
- for(const [x,z] of [[-4.6,-2.6],[4.6,-2.6],[-4.6,4.6],[4.6,4.6],[0,-4.6],[0,-3.4]])stripLights.push(point(x,2.5,z,'#18bfff',1.4,5));
+ for(const [x,z] of [[-4.6,-2.6],[4.6,-2.6],[-4.6,4.6],[4.6,4.6],[0,-4.6],[0,-3.4]])stripLights.push(point(x,2.5,z,'#8b35e8',.45,4));
 
  // Warm-white ambient spotlights: perimeter ring plus four in a central straight line.
  const spot=(x,z,aimX,aimZ,booth=false)=>{
   const housing=cyl(.105,.07,black,x,2.625,z,scene,12);
   const face=cyl(.072,.018,glow('#ffe0b0'),x,2.58,z,scene,12);
-  const light=new THREE.SpotLight('#9fc4ff',booth?.7:.55,7,Math.PI/5,.55,1.2);
+  const light=new THREE.SpotLight('#ffe0b8',booth?1.1:1.35,7,Math.PI/5,.55,1.2);
   light.position.set(x,2.55,z);light.target.position.set(aimX,0,aimZ);scene.add(light,light.target);light.castShadow=false;
   return light;
  };
@@ -119,14 +119,9 @@ export function startRoom(root,hint,onSelect,stateRef){
  for(const z of [-2.1,-.2,1.7,3.6])spot(4.65,z,2,z);
  for(const z of [-1.8,.0,1.8,3.6])spot(0,z,z<.5?-1.5:1.5,z<.5?-0.5:3.5);
  // Soft warm ambient fill, roughly 60% visual contribution.
- const hemi=new THREE.HemisphereLight('#6f9fe0','#263246',3);scene.add(hemi);
- const fill=new THREE.AmbientLight('#4a6fa8',2.2);scene.add(fill);
- const boothFill=new THREE.PointLight('#1e9bff',3,5);boothFill.position.set(0,2.25,-3.5);scene.add(boothFill);
-
- const lamp=new THREE.PointLight('#ffab4a',9,6,1.6);lamp.position.set(-3.5,1.5,3.5);scene.add(lamp);
- const sc=document.createElement('canvas');sc.width=256;sc.height=64;const g2=sc.getContext('2d');g2.font='bold 46px monospace';g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='#5fe6ff';g2.shadowColor='#18bfff';g2.shadowBlur=12;g2.fillText('ATELIER',128,32);
- const st=new THREE.CanvasTexture(sc);st.magFilter=THREE.NearestFilter;st.colorSpace=THREE.SRGBColorSpace;
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.42),new THREE.MeshBasicMaterial({map:st,transparent:true,toneMapped:false}));sign.position.set(0,2.36,-2.82);scene.add(sign);
+ const hemi=new THREE.HemisphereLight('#fff0d9','#3a2a27',1.05);scene.add(hemi);
+ const fill=new THREE.AmbientLight('#fff0df',.32);scene.add(fill);
+ const boothFill=new THREE.PointLight('#ffe3bd',.65,5);boothFill.position.set(0,2.25,-3.5);scene.add(boothFill);
 
  // 5.6 x 5.6 m rug, centred in the enlarged 10 x 8 m main studio, using the supplied reference texture.
  box(5.72,.045,5.72,mat('#21172c'),0,.045,1);
@@ -401,7 +396,7 @@ export function startRoom(root,hint,onSelect,stateRef){
   camera.position.y=1.62+Math.sin(t*7)*Math.min(.012,velocity.length()*.004);
   camera.rotation.set(pitch,yaw,s*.018);
   const after=stateRef.current==='AFTER HOURS';
-  hemi.intensity=after?1.8:3;
+  hemi.intensity=after?.72:1.05;
   ray.setFromCamera(new THREE.Vector2(0,0),camera);
   const hits=ray.intersectObjects(interactive,true);
   let hit=hits[0]?.object;while(hit&&!hit.userData.panel)hit=hit.parent;target=hit?.userData.panel||null;

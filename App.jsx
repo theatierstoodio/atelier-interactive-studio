@@ -42,14 +42,9 @@ function StudioWorld({onSelect,roomState,onState}){
  state.current=roomState;
  useEffect(()=>{room.current=startRoom(host.current,hint.current,onSelect,state);window.__atelierRoom=room;return()=>{room.current.dispose();window.__atelierRoom=null}},[]);
  const hold=k=>({onPointerDown:e=>{e.currentTarget.setPointerCapture(e.pointerId);room.current.keys[k]=true},onPointerUp:e=>{room.current.keys[k]=false;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)},onPointerCancel:()=>{room.current.keys[k]=false}});
- const[sel,setSel]=useState('EXPLORE'),[custom,setCustom]=useState(false);
- const menu={EXPLORE:()=>onSelect(null),CUSTOMIZE:()=>{},SERVICES:()=>onSelect('computer'),CALENDAR:()=>onSelect('calendar'),WORKS:()=>onSelect('posters'),EXIT:()=>{sessionStorage.removeItem('atelier-intro-seen');location.reload()}};
- useEffect(()=>{const names={w:'up',arrowup:'up',s:'down',arrowdown:'down',a:'left',arrowleft:'left',d:'right',arrowright:'right'};const f=e=>{const n=names[e.key.toLowerCase()];if(n)document.querySelector('.dpad .'+n)?.classList.toggle('on',e.type==='keydown')};addEventListener('keydown',f);addEventListener('keyup',f);return()=>{removeEventListener('keydown',f);removeEventListener('keyup',f)}},[]);
  const states=['AVAILABLE','LIVE SESSION','AFTER HOURS'];
  return <div className="world-shell"><div className="world-viewport" ref={host}><div className="crosshair"><i/><b/></div><div className="aim-hint" ref={hint}/></div>
- <div className="title">ATELIER.EXE</div><div className="room-no">ROOM 01</div>
- <nav className="menu">{Object.keys(menu).map(k=><button key={k} className={sel===k?'sel':''} onClick={()=>{setSel(k);setCustom(k==='CUSTOMIZE'&&!custom);menu[k]()}}>{k}</button>)}
- {custom&&<div className="swatches">{['#2ed3ff','#4d7cff','#a066ff','#ff4d5e','#e8eef2'].map(c=><button key={c} aria-label={'Room colour '+c} style={{background:c}} onClick={()=>room.current.setColor(c)}/>)}<button onClick={()=>onState(states[(states.indexOf(roomState)+1)%3])}>{roomState}</button></div>}</nav>
+ <div className="hud"><button onClick={()=>onState(states[(states.indexOf(roomState)+1)%3])}>{roomState}</button><div>{['#2ed3dd','#4d7cff','#a066ff','#ff4d5e','#e8eef2'].map(c=><button key={c} aria-label={'Room colour '+c} className="dot" style={{background:c}} onClick={()=>room.current.setColor(c)}/>)}</div></div>
  <div className="arcade-controls"><div className="dpad"><button className="up" {...hold('arrowup')}>▲</button><button className="left" {...hold('arrowleft')}>◀</button><span className="dpad-core"/><button className="right" {...hold('arrowright')}>▶</button><button className="down" {...hold('arrowdown')}>▼</button></div><div className="ab-buttons"><button className="arcade-b" onClick={()=>onSelect(null)}>B</button><button className="arcade-a" onClick={()=>room.current.interact()}>A</button></div></div></div>
 }
 export default function App(){
